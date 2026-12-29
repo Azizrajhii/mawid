@@ -69,14 +69,14 @@ export default function App() {
           </div>
         </header>
 
-        <div role="group" aria-label="View" className="mb-2 grid grid-cols-2 gap-1 rounded-xl border border-line bg-surface p-1 lg:hidden">
+        <nav aria-label="View" className="mb-2 grid grid-cols-2 gap-1 rounded-xl border border-line bg-surface p-1 lg:hidden">
           {tabs.map(({ id, label, Icon, open }) => (
             <button key={id} aria-pressed={tab === id} onClick={open} className={`flex min-h-11 items-center justify-center gap-2 rounded-lg text-sm font-bold ${tab === id ? 'bg-accent-soft text-accent-text' : 'text-muted'}`}>
               <Icon className="size-4" aria-hidden /> {label}
               {id === 'agenda' && unseen && tab !== 'agenda' && <span className="size-2 rounded-full bg-accent"><span className="sr-only">new booking</span></span>}
             </button>
           ))}
-        </div>
+        </nav>
 
         <main className="min-h-0 flex-1 max-lg:pb-2 lg:grid lg:grid-cols-[minmax(22rem,0.82fr)_minmax(0,1.18fr)] lg:gap-4.5">
           <div className={`h-full min-h-0 ${tab === 'chat' ? '' : 'max-lg:hidden'}`}>

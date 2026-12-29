@@ -77,7 +77,7 @@ export function Chat({ messages, pending, onSend, onRetry, onShowSteps, onShowAg
             {!last && <p className="eyebrow mb-2">Try a quick request</p>}
             <div className="flex flex-wrap gap-2">
               {quick.map((q) => (
-                <button key={q} dir="auto" onClick={() => send(q)} className="min-h-11 animate-rise rounded-[9px] border border-line-strong bg-surface px-3 text-[0.8125rem] font-bold transition-colors hover:border-accent hover:bg-accent-soft hover:text-accent-text">{q}</button>
+                <button key={q} dir="auto" onClick={() => send(q)} className={`min-h-11 rounded-[9px] border border-line-strong bg-surface px-3 text-[0.8125rem] font-bold transition-colors hover:border-accent hover:bg-accent-soft hover:text-accent-text ${last ? 'animate-rise' : ''}`}>{q}</button>
               ))}
             </div>
           </div>

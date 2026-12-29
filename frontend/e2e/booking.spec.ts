@@ -62,6 +62,30 @@ test('the drawer shows the tool calls and closes with Escape', async ({ page }) 
   await expect(page.getByRole('dialog')).toBeHidden()
 })
 
+test('danger signs show the 190 notice, pain shows emergency slots', async ({ page }) => {
+  const say = async (text: string) => {
+    await page.getByLabel('Your message').fill(text)
+    await page.getByLabel('Your message').press('Enter')
+  }
+  await say('My tooth hurts a lot')
+  await expect(page.getByTestId('safety')).toBeVisible()
+  await expect(page.getByTestId('slots').getByRole('button').first()).toBeEnabled()
+  await say("My face is swollen and I can't breathe")
+  await expect(page.getByTestId('emergency').getByRole('link', { name: '190 (SAMU)' })).toHaveAttribute('href', 'tel:190')
+})
+
+test('a failed message can be sent again, with the tapped slot', async ({ page }) => {
+  await page.getByRole('button', { name: 'Book a teeth cleaning' }).click()
+  await page.route('**/api/chat', (route) => route.abort(), { times: 1 })
+  await page.getByTestId('slots').getByRole('button').first().click()
+  const failure = page.getByRole('log').getByText('No connection to the assistant')
+  await expect(failure).toBeVisible()
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expect(page.getByRole('button', { name: 'Sami Demo, 20 123 456' })).toBeVisible()
+  await expect(failure).toHaveCount(0)
+  expect(errors.splice(0)).toEqual([expect.stringContaining('ERR_FAILED')]) // the browser logs the failure we caused
+})
+
 test('nothing overflows sideways, in both themes and views', async ({ page }) => {
   await page.getByRole('button', { name: 'Tarifs' }).click()
   await expect(page.getByText('450 TND')).toBeVisible()

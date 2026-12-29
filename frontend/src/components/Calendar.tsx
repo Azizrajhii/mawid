@@ -57,12 +57,12 @@ export function Calendar({ data, day, highlight, open }: { data: DashboardData; 
                     ref={fresh ? landed : undefined}
                     data-testid={a.mine ? 'my-visit' : undefined}
                     title={`${a.start} to ${a.end}, ${a.service}, ${a.patient}, ${CHANNEL[a.channel].label}`}
-                    className={`absolute inset-x-0.5 scroll-my-20 overflow-hidden rounded border-s-3 px-1.5 py-0.5 text-xs leading-[0.875rem] sm:inset-x-1 ${
-                      a.mine ? 'z-10 border border-s-3 border-accent bg-accent-soft text-accent-text' : CHANNEL[a.channel].block
+                    className={`absolute inset-x-0.5 scroll-my-20 overflow-hidden rounded border-s-3 px-1.5 text-xs leading-[0.875rem] sm:inset-x-1 ${
+                      a.mine ? 'z-10 border border-s-3 py-px border-accent bg-accent-soft text-accent-text' : `py-0.5 ${CHANNEL[a.channel].block}`
                     } ${fresh ? 'animate-land shadow-[0_3px_11px_rgb(8_127_120/0.14)]' : ''}`}
                     style={{ top: y(minutes(a.start)) + 1, height: (minutes(a.end) - minutes(a.start)) * PX - 2 }}
                   >
-                    <p className="truncate font-bold"><span className="tabular-nums">{a.start}</span> {fresh ? <span className="uppercase"><span className="max-xl:hidden">· Just </span>booked</span> : a.patient}</p>
+                    <p className="truncate font-bold"><span className="tabular-nums">{a.start}</span> {fresh ? <span className="uppercase"><span className="sm:hidden">New</span><span className="max-sm:hidden"><span className="max-xl:hidden">· Just </span>booked</span></span> : a.patient}</p>
                     {fresh && <p className="truncate font-bold">{a.patient}</p>}
                     <p className="truncate">{a.service}</p>
                     {!fresh && <p className="truncate">{CHANNEL[a.channel].label}</p>}

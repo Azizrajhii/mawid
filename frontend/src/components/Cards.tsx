@@ -136,7 +136,7 @@ function Slots({ service, slots, lang, active, onSend }: { service: string; slot
       {[...new Set(slots.map((s) => s.practitioner))].map((practitioner) => {
         const own = slots.filter((s) => s.practitioner === practitioner)
         return (
-          <section key={practitioner} aria-label={practitioner}>
+          <div key={practitioner} role="group" aria-label={practitioner}>
             <div className="flex items-center gap-2.5 text-sm">
               <Doctor name={practitioner} />
               <div>
@@ -160,7 +160,7 @@ function Slots({ service, slots, lang, active, onSend }: { service: string; slot
                 </div>
               </fieldset>
             ))}
-          </section>
+          </div>
         )
       })}
       <Note>{labels[lang].consent}</Note>
