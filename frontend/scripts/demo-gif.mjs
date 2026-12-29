@@ -10,7 +10,7 @@ mkdirSync(DIR, { recursive: true })
 const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
 page.on('pageerror', (e) => console.error('pageerror:', e.message))
-await page.goto(process.env.BASE_URL ?? 'http://127.0.0.1:8078')
+await page.goto(`${process.env.BASE_URL ?? 'http://127.0.0.1:8078'}/demo`)
 await page.getByTestId('day-title').waitFor()
 
 const frames = []
@@ -47,7 +47,7 @@ try {
   await write('9addech el détartrage?')
   await page.getByRole('log').locator('[lang]').last().getByRole('button', { name: /by the agent/ }).waitFor({ timeout: 60_000 }) // the reply is complete
   await pause(2200)
-  await page.getByRole('button', { name: 'How it works' }).click()
+  await page.getByRole('button', { name: 'What the agent did' }).click()
   await pause(3500)
 } finally {
   recording = false

@@ -76,7 +76,7 @@ export function Chat({ messages, pending, onShowSteps, children }: Props) {
         {messages.map((m) => {
           const enter = m.id > firstNew ? '' : undefined
           return m.role === 'user' ? (
-            <p key={m.id} dir="auto" data-question="" data-enter={enter} className="bubble bubble-patient">{m.text}</p>
+            <p key={m.id} dir="auto" lang={/[\u0600-\u06ff]/.test(m.text) ? 'ar' : undefined} data-question="" data-enter={enter} className="bubble bubble-patient">{m.text}</p>
           ) : (
             <Answer key={m.id} message={m} enter={enter} active={m === last && !pending} onSend={say} onRetry={m === last ? () => { retry(); refocus() } : undefined} onShowSteps={onShowSteps} />
           )

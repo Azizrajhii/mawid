@@ -1,15 +1,15 @@
 import { expect, test, type Page } from '@playwright/test'
+import { asNewVisitor } from './visitor'
 
 let errors: string[]
 test.beforeEach(async ({ page }) => {
   errors = []
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
   page.on('pageerror', (e) => errors.push(e.message))
-  await page.goto('/')
+  await asNewVisitor(page)
+  await page.goto('/demo')
 })
 test.afterEach(() => expect(errors).toEqual([]))
-
-const mobile = () => test.info().project.name === 'mobile'
 
 /** Books any offered slot, or the latest one. */
 async function book(page: Page, latest = false) {
@@ -25,22 +25,19 @@ async function book(page: Page, latest = false) {
 test('a visitor books in under 60 seconds and sees it in the dashboard', async ({ page }) => {
   const start = Date.now()
   await book(page)
-  if (mobile()) await page.getByRole('button', { name: 'See it in the agenda' }).click()
   const visit = page.getByTestId('my-visit')
   await expect(visit).toBeInViewport()
   await expect(visit).toContainText('Sami Demo')
   expect(Date.now() - start).toBeLessThan(60_000)
 
-  if (mobile()) await page.getByRole('button', { name: 'Chat', exact: true }).click()
   const href = await page.getByRole('link', { name: 'Add to calendar' }).getAttribute('href')
   expect(await (await page.request.get(href!)).text()).toContain('BEGIN:VEVENT')
 })
 
-test('an afternoon booking is scrolled into view when the agenda opens', async ({ page }) => {
+test('an afternoon booking is scrolled into view in the day strip', async ({ page }) => {
   await page.getByLabel('Your message').fill('Teeth cleaning next week in the afternoon')
   await page.getByLabel('Your message').press('Enter')
   await book(page, true)
-  if (mobile()) await page.getByRole('button', { name: 'See it in the agenda' }).click()
   await expect(page.getByTestId('my-visit')).toBeInViewport({ ratio: 0.9, timeout: 5000 })
 })
 
@@ -56,7 +53,7 @@ test('cancelling removes it from the dashboard', async ({ page }) => {
 test('the drawer shows the tool calls and closes with Escape', async ({ page }) => {
   await page.getByRole('button', { name: '9addech el détartrage?' }).click()
   await expect(page.getByText('80 TND').first()).toBeVisible()
-  await page.getByRole('button', { name: 'How it works' }).click()
+  await page.getByRole('button', { name: 'What the agent did' }).click()
   await expect(page.getByTestId('tool-step')).toContainText('list_services')
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toBeHidden()
@@ -92,7 +89,7 @@ test('nothing overflows sideways, in both themes and views', async ({ page }) =>
   const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)
   expect(await fits()).toBe(true)
   await page.getByRole('button', { name: 'Switch to dark mode' }).click()
-  if (mobile()) await page.getByRole('button', { name: 'Clinic dashboard' }).click()
+  await page.goto('/clinic/agenda')
   await expect(page.getByTestId('day-title')).toBeVisible()
   await page.getByRole('button', { name: 'Next week' }).click()
   expect(await fits()).toBe(true)

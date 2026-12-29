@@ -20,7 +20,7 @@ async function flow(device, viewport, theme, pick) {
     await page.waitForTimeout(700)
     await page.screenshot({ path: `${OUT}/${name}-${device}-${theme}.jpg`, type: 'jpeg', quality: 88 })
   }
-  await page.goto(BASE)
+  await page.goto(`${BASE}/demo`)
   await page.getByTestId('day-title').waitFor({ state: 'attached' })
   await shot('01-empty')
   await page.getByRole('button', { name: 'Book a teeth cleaning' }).click()
@@ -34,13 +34,15 @@ async function flow(device, viewport, theme, pick) {
   await page.getByTestId('booked-card').waitFor()
   await page.waitForTimeout(2600)
   await shot('04-booked')
-  if (mobile) {
-    await page.getByRole('button', { name: 'See it in the agenda' }).click()
-    await shot('05-agenda')
-    await page.getByRole('button', { name: 'Chat', exact: true }).click()
-  }
-  await page.getByRole('button', { name: 'How it works' }).click()
-  await shot('06-how-it-works')
+  await page.getByRole('button', { name: 'What the agent did' }).click()
+  await shot('05-steps')
+  await page.keyboard.press('Escape')
+  await page.getByRole('link', { name: 'See it in the clinic dashboard' }).click()
+  await page.getByTestId('your-booking').waitFor()
+  await shot('06-dashboard')
+  await page.getByRole('link', { name: 'Open it in the agenda' }).click()
+  await page.getByTestId('my-visit').waitFor()
+  await shot('07-agenda')
   await context.close()
 }
 await Promise.all([
