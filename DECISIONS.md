@@ -27,7 +27,8 @@ Short record of the choices made while building Mawid unattended.
 - **Live updates:** the SSE stream only carries a version number, so it needs no session and holds no personal data. The page then reloads `/api/dashboard`. On Vercel the page polls instead, because a stream per visitor would use up function time.
 
 ## Phase 5: frontend
-- **"White walls and blue doors":** warm neutrals and a single blue accent. No green and no doodle background, so the chat doesn't look like WhatsApp.
+- **Design v2 (December 2026):** clinic teal on cool greys, with DM Sans, Manrope and DM Mono served from the site itself. No doodle background, so the chat doesn't look like WhatsApp. In the agenda, colour means the booking channel, and the channel is also written on each visit.
+- **The safety notices read the real trace.** A reply is styled as a safety notice only when the `safety_check` step ran. The page shows what the server sent and adds nothing but a "190 (SAMU)" call button.
 - **The interface is in English** for Upwork clients. The cards inside the conversation follow the patient's language.
 - **A "Sami Demo, 20 123 456" button** fills in the name and phone. Visitors book faster and don't type real data.
 - **No state library, router or date library.** React state, `Intl` and a native `<dialog>` are enough.

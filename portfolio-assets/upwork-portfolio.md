@@ -36,7 +36,7 @@ Live demo: https://mawid-nu-one.vercel.app · Code: https://github.com/Azizrajhi
 AI Agent Development · Function Calling · Gemini API · WhatsApp Business API · Chatbot Development · Python · FastAPI · PostgreSQL · React · TypeScript · Tailwind CSS
 
 ## Media order
-1. `demo.gif` or `demo.mp4`: a booking from the first message to the dashboard (26 s)
+1. `demo.gif` or `demo.mp4`: a booking from the first message to the dashboard (37 s)
 2. `04-booked-desktop-light.jpg`: the booking and the live dashboard
 3. `03-confirm-mobile-light.jpg`: the confirmation card on a phone
 4. `06-how-it-works-desktop-light.jpg`: the steps the agent took

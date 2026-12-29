@@ -23,7 +23,7 @@ export function CardView({ card, lang, active, onSend, onShowAgenda }: Props) {
                   <span className="block font-semibold leading-snug">{s.name}</span>
                   <span className="text-xs text-muted">{s.minutes} {t.min}</span>
                 </span>
-                <span className="shrink-0 font-bold tabular-nums text-accent-text">{s.price} TND</span>
+                <bdi className="shrink-0 font-bold tabular-nums text-accent-text">{s.price} TND</bdi>
               </button>
             </li>
           ))}
@@ -116,8 +116,8 @@ function Details({ rows, lang, address, short }: { rows: Rows; lang: Lang; addre
   if (rows.old_when) lines.push([t.was, <s key="old">{rows.old_when}</s>, true])
   if (rows.name) lines.push([t.name, <bdi key="name">{rows.name}</bdi>])
   if (rows.phone) lines.push([t.phone, <bdi key="phone" dir="ltr" className="tabular-nums">{rows.phone}</bdi>])
-  lines.push([t.price, <span key="price" className="text-accent-text">{rows.price} TND</span>])
-  if (address) lines.push([t.address, address, true])
+  lines.push([t.price, <bdi key="price" className="text-accent-text">{rows.price} TND</bdi>])
+  if (address) lines.push([t.address, <bdi key="address">{address}</bdi>, true])
   return (
     <dl className="grid grid-cols-2 gap-x-2.5 gap-y-2.5 py-3 text-sm">
       {lines.map(([label, value, wide]) => (

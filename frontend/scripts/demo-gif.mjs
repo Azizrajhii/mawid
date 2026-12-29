@@ -45,7 +45,7 @@ try {
   await page.getByTestId('my-visit').waitFor()
   await pause(4200)
   await write('9addech el détartrage?')
-  await page.getByText('80 TND').last().waitFor()
+  await page.getByRole('log').locator('[lang]').last().getByRole('button', { name: /by the agent/ }).waitFor({ timeout: 60_000 }) // the reply is complete
   await pause(2200)
   await page.getByRole('button', { name: 'How it works' }).click()
   await pause(3500)
