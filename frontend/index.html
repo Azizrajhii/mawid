@@ -4,18 +4,28 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Live demo of an AI agent that books, moves and cancels dental appointments by chat, in French, English, Arabic and Tunisian Derja. Fictional clinic." />
-    <meta name="theme-color" content="#f4f6f7" />
-    <meta property="og:title" content="Mawid: an AI agent that books appointments by chat" />
-    <meta property="og:description" content="Chat with the agent of a fictional dental clinic and watch the booking appear in its live dashboard." />
-    <title>Mawid: an AI agent that books appointments by chat</title>
-    <link rel="preload" href="/node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <title>Mawid: an AI agent that books clinic appointments</title>
+    <meta name="description" content="Patients book by chat in French, English, Arabic or Derja, day and night. Try the live demo with a fictional dental clinic." />
+    <meta name="theme-color" content="#F4F6F9" />
+    <!-- Link previews of every route show these: they do not run the page's code. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Mawid" />
+    <meta property="og:url" content="https://mawid-nu-one.vercel.app/" />
+    <meta property="og:title" content="Your clinic answers and books appointments, day and night" />
+    <meta property="og:description" content="An AI agent that books by chat in French, English, Arabic and Derja. Try the live demo with a fictional clinic." />
+    <meta property="og:image" content="https://mawid-nu-one.vercel.app/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Mawid. A patient asks for an appointment by chat and the visit appears in the clinic's agenda. Fictional demo clinic." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image:alt" content="Mawid. A patient asks for an appointment by chat and the visit appears in the clinic's agenda. Fictional demo clinic." />
+    <link rel="preload" href="/node_modules/@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin />
     <script>
       // Light for everyone; dark only when the visitor chose it before (applied before first paint, so no flash).
       try {
         if (localStorage.getItem('mawid-theme') === 'dark') {
           document.documentElement.classList.add('dark')
-          document.querySelector('meta[name="theme-color"]').content = '#111b1c'
+          document.querySelector('meta[name="theme-color"]').content = '#0E1220'
         }
       } catch {}
     </script>

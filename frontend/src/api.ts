@@ -16,19 +16,50 @@ export interface Final { text: string; lang: Lang; cards: Card[]; quick: string[
 
 export type ChatEvent = ({ type: 'tool' } & ToolStep) | { type: 'token'; text: string } | ({ type: 'final' } & Final) | { type: 'error'; message: string }
 
-export interface Appointment {
-  key: string; id: string | null; practitioner_id: string; service: string; date: string; start: string; end: string
-  patient: string; channel: 'web' | 'whatsapp' | 'desk'; mine: boolean
+export type Channel = 'web' | 'whatsapp' | 'desk'
+export interface Move { from_practitioner_id: string; from: string; to_practitioner_id: string; to: string; at: string }
+export interface Visit {
+  /** Public, and stable when the visit is moved. */
+  ref: string
+  key: string
+  /** The booking number: only for the visitor who made it. */
+  id: string | null
+  status: 'booked' | 'cancelled'
+  practitioner_id: string; service: string; price: number; date: string; start: string; end: string
+  patient: string; patient_ref: string; channel: Channel; mine: boolean
+  booked_at: string; moves: Move[]; cancelled_at: string | null
 }
 export interface Practitioner { id: string; name: string; initials: string; role: string; windows: Record<string, [string, string][]> }
 export interface DashboardData {
-  clinic: string; now: string; today: string; version: string; live: 'sse' | 'poll'
+  clinic: string; now: string; today: string; day: string; version: string; live: 'sse' | 'poll'
   practitioners: Practitioner[]
   week: { date: string; closed: 'closed' | 'holiday' | null; holiday: string | null; count: number }[]
-  appointments: Appointment[]
-  today_list: Appointment[]
-  tasks: { id: number; reason: string; phone: string | null; channel: string; mine: boolean; created_at: string }[]
-  stats: { today: number; web: number; whatsapp: number }
+  appointments: Visit[]
+  today_list: Visit[]
+  latest: Visit[]
+  highlight: Visit | null
+  tasks: { id: number; reason: string; phone: string | null; channel: Channel; mine: boolean; created_at: string }[]
+  kpis: {
+    visits_today: number
+    week: { from: string; to: string; total: number } & Record<Channel, number>
+    booked_today: Record<Channel, number>
+    cancelled_7d: number
+    callbacks_open: number
+  }
+}
+interface PatientVisit { date: string; start: string; service: string }
+export interface Patient { ref: string; name: string; phone: string; mine: boolean; visits: number; cancelled: number; last: PatientVisit | null; next: PatientVisit | null; channel: Channel }
+export interface Callback { id: number; reason: string; phone: string | null; channel: Channel; mine: boolean; created_at: string; done_at: string | null }
+
+type Text = { fr: string; en: string; ar?: string }
+type Hours = Partial<Record<'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun', [string, string]>>
+export interface ClinicData {
+  notice: string; lead_time_hours: number; booking_horizon_days: number; opening_hours: Hours
+  practitioners: { id: string; name: string; role: Text; hours: Hours; lunch: [string, string]; services: string[] }[]
+  services: { id: string; minutes: number; price: number; name: Text; description: Text; aliases: string[] }[]
+  holidays: { date: string; name: Text }[]
+  info: Record<string, Text>
+  faq: { q: Text; a: Text }[]
 }
 
 /** The visitor's own key: it shows their bookings unmasked and stays in this browser. */
@@ -49,8 +80,8 @@ export async function* sendMessage(message: string, action?: Action): AsyncGener
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ session_id: sessionId, message, action }),
   })
-  if (res.status === 429) throw new Error('You have sent a lot of messages. Please wait a few minutes and try again.')
-  if (!res.ok || !res.body) throw new Error('The assistant is not reachable. Please try again.')
+  if (res.status === 429) throw new Error('Too many messages. Please wait a few minutes and try again.')
+  if (!res.ok || !res.body) throw new Error('Something went wrong. Please try again.')
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
   let buffer = ''
   for (;;) {
@@ -62,8 +93,27 @@ export async function* sendMessage(message: string, action?: Action): AsyncGener
   }
 }
 
-export async function fetchDashboard(day?: string): Promise<DashboardData> {
-  const res = await fetch(`/api/dashboard${day ? `?day=${day}` : ''}`, { headers: { 'X-Session-Id': sessionId } })
-  if (!res.ok) throw new Error(`dashboard ${res.status}`)
-  return res.json() as Promise<DashboardData>
+/** Carries the HTTP status, so a page can tell "gone" (404) and "too many" (429) from the rest. */
+export class ApiError extends Error {
+  readonly status: number
+  constructor(status: number) {
+    super(`HTTP ${status}`)
+    this.status = status
+  }
 }
+async function request<T>(path: string, method: 'GET' | 'POST' = 'GET'): Promise<T> {
+  const res = await fetch(`/api${path}`, { method, headers: { 'X-Session-Id': sessionId } })
+  if (!res.ok) throw new ApiError(res.status)
+  return res.json() as Promise<T>
+}
+
+export function fetchDashboard({ day, booking }: { day?: string; booking?: string }) {
+  const query = new URLSearchParams({ ...(day && { day }), ...(booking && { booking }) }).toString()
+  return request<DashboardData>(`/dashboard${query && `?${query}`}`)
+}
+export const fetchPatients = () => request<{ patients: Patient[] }>('/patients')
+export const fetchPatient = (ref: string) => request<{ patient: Patient; visits: Visit[] }>(`/patients/${encodeURIComponent(ref)}`)
+export const fetchCallbacks = () => request<{ open: number; callbacks: Callback[] }>('/callbacks')
+export const setCallback = (id: number, action: 'done' | 'undo') => request<{ open: number; callback: Callback }>(`/callbacks/${id}/${action}`, 'POST')
+export const fetchClinic = () => request<ClinicData>('/clinic')
+export const fetchHealth = () => request<{ whatsapp: boolean }>('/health')

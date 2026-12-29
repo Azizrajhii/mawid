@@ -1,0 +1,81 @@
+/* Mawid motion. Import after tokens.css and the component styles.
+   Default styles are the END state. Movement exists only under no-preference.
+   Never transition outline or box-shadow: both draw focus rings. */
+
+/* ---------- colour feedback (kept in reduced motion) ---------- */
+:where(button, a, .time-cell, .feed-row > *, summary) {
+  transition: background-color var(--dur-fast) linear, color var(--dur-fast) linear;
+}
+.time-cell[data-picked] { transition: none; } /* the tap is answered at once */
+
+/* arrival tint: a new or changed row. Static (no fade) in reduced motion until the attribute is removed. */
+.feed-row[data-arrived] > * { position: relative; z-index: 0; }
+.feed-row[data-arrived] > *::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--color-primary-soft);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------- the one orchestrated moment: hero scene on / ---------- */
+  .scene { --land-x: 0px; --land-y: calc(var(--move) * -3); } /* phone: from the time cells above */
+  @media (min-width: 768px) { .scene { --land-x: 0px; --land-y: 2rem; } } /* from the slot card below it */
+  .scene[data-play] .scene-msg { animation: m-rise var(--dur) var(--ease-out) var(--moment-msg) both; }
+  .scene[data-play] .scene-slot-on { animation: m-fade var(--dur-fast) linear var(--moment-pick) both; }
+  .scene[data-play] .scene-block { animation: m-land-far var(--dur-land) var(--ease-out) var(--moment-land) both; }
+
+  /* ---------- arrivals ---------- */
+  .visit[data-arrived] { animation: m-land var(--dur-land) var(--ease-out) both; }
+  .feed-row[data-arrived='new'] > * { animation: m-drop var(--dur) var(--ease-out) both; }
+  .feed-row[data-arrived] > *::before { animation: m-tint var(--dur-tint) linear both; }
+
+  /* ---------- /demo ---------- */
+  .bubble[data-enter] { animation: m-rise var(--dur) var(--ease-out) both; }
+  .panel-step[data-enter] { animation: m-appear var(--dur) var(--ease-out) both; }
+  .typing > * { animation: m-dot 1.2s ease-in-out infinite; }
+  .typing > :nth-child(2) { animation-delay: 0.2s; }
+  .typing > :nth-child(3) { animation-delay: 0.4s; }
+  .spinner { animation: m-spin 0.9s linear infinite; }
+
+  /* ---------- clinic ---------- */
+  .your-booking:not([data-state='loading']) > * { animation: m-fade var(--dur-fast) linear both; }
+  .callback-action > * { animation: m-fade var(--dur-fast) linear; } /* key the child on done so it remounts */
+
+  /* ---------- sheet: bottom under 768, inline-end from 768 ---------- */
+  .sheet, .sheet::backdrop {
+    transition: transform var(--dur) var(--ease-in), opacity var(--dur) var(--ease-in),
+      overlay var(--dur) allow-discrete, display var(--dur) allow-discrete;
+    opacity: 0;
+  }
+  .sheet { --from: translateY(100%); transform: var(--from); }
+  @media (min-width: 768px) {
+    .sheet { --from: translateX(100%); }
+    .sheet:dir(rtl) { --from: translateX(-100%); }
+  }
+  .sheet[open] { transform: none; opacity: 1; transition-timing-function: var(--ease-out); }
+  .sheet[open]::backdrop { opacity: 1; }
+  @starting-style {
+    .sheet[open] { transform: var(--from); opacity: 0; }
+    .sheet[open]::backdrop { opacity: 0; }
+  }
+
+  /* ---------- marketing header (phone) ---------- */
+  .menu-pop {
+    transition: opacity var(--dur-fast) linear, transform var(--dur-fast) var(--ease-out),
+      overlay var(--dur-fast) allow-discrete, display var(--dur-fast) allow-discrete;
+    opacity: 0; transform: translateY(calc(var(--move) * -1));
+  }
+  .menu-pop:popover-open { opacity: 1; transform: none; }
+  @starting-style { .menu-pop:popover-open { opacity: 0; transform: translateY(calc(var(--move) * -1)); } }
+  .header-cta { transition: opacity var(--dur-fast) linear, visibility var(--dur-fast); }
+}
+@media (max-width: 767px) { .header-cta:not([data-shown]) { visibility: hidden; opacity: 0; } }
+
+@keyframes m-fade { from { opacity: 0; } }
+@keyframes m-rise { from { transform: translateY(var(--move)); } }
+@keyframes m-appear { from { opacity: 0.4; transform: translateY(var(--move)); } }
+@keyframes m-drop { from { opacity: 0; transform: translateY(calc(var(--move) * -1)); } }
+@keyframes m-land { from { opacity: 0; transform: translateY(calc(var(--move) * -1)) scale(1.04); } }
+@keyframes m-land-far { from { opacity: 0; transform: translate(var(--land-x), var(--land-y)) scale(1.06); } }
+@keyframes m-tint { 0%, 50% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes m-dot { 0%, 60%, 100% { opacity: 0.35; } 30% { opacity: 1; } }
+@keyframes m-spin { to { transform: rotate(1turn); } }
