@@ -1,13 +1,14 @@
-"""HTTP API: chat (SSE), dashboard, calendar file, nightly reset."""
+"""HTTP API: chat (SSE), clinic pages, calendar file, nightly reset."""
 import hmac
 import json
 import logging
+import re
 import time
 from collections.abc import Iterator
 from datetime import date
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response
+from fastapi import APIRouter, Depends, Header, HTTPException, Path, Query, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, StringConstraints
@@ -16,8 +17,9 @@ from sqlalchemy.orm import Session
 from app import config
 from app.agent.core import run_turn
 from app.api import dashboard
-from app.api.ratelimit import check_chat
+from app.api.ratelimit import check_callbacks, check_chat
 from app.channels import whatsapp
+from app.clinic import DATA
 from app.db import Appointment, SessionLocal
 from app.llm import get_llm
 from app.seed import ensure_ready, reset_demo
@@ -34,7 +36,14 @@ def get_db() -> Iterator[Session]:
         yield db
 
 
+def web_session(response: Response, x_session_id: Annotated[str, Header(max_length=64)] = "") -> str:
+    """The visitor's own key, or "" for a guest. Only the web format: "wa:<phone>" would open a WhatsApp patient's bookings."""
+    response.headers["Cache-Control"] = "no-store"
+    return x_session_id if re.fullmatch(SESSION_PATTERN, x_session_id) else ""
+
+
 Db = Annotated[Session, Depends(get_db)]
+WebSession = Annotated[str, Depends(web_session)]
 
 
 class Action(BaseModel):
@@ -74,9 +83,40 @@ def chat(body: ChatRequest, request: Request, db: Db) -> StreamingResponse:
 
 
 @router.get("/dashboard")
-def get_dashboard(db: Db, response: Response, day: date | None = None, x_session_id: Annotated[str, Header(max_length=64)] = "") -> dict:
-    response.headers["Cache-Control"] = "no-store"
-    return dashboard.build(db, x_session_id, day)
+def get_dashboard(db: Db, session_id: WebSession, day: date | None = None, booking: str = "") -> dict:
+    return dashboard.build(db, session_id, day, booking)
+
+
+@router.get("/patients")
+def get_patients(db: Db, session_id: WebSession) -> dict:
+    return {"patients": dashboard.patients(db, session_id)}
+
+
+@router.get("/patients/{ref}")
+def get_patient(ref: str, db: Db, session_id: WebSession) -> dict:
+    if not (found := dashboard.patient(db, session_id, ref)):
+        raise HTTPException(404, "Patient not found.")
+    return found
+
+
+@router.get("/callbacks")
+def get_callbacks(db: Db, session_id: WebSession) -> dict:
+    return dashboard.callbacks(db, session_id)
+
+
+@router.post("/callbacks/{task_id}/{action}")
+def change_callback(task_id: Annotated[int, Path(ge=1, le=2**31 - 1)], action: Literal["done", "undo"], request: Request, db: Db, session_id: WebSession) -> dict:
+    check_callbacks(db, request)
+    if not (found := dashboard.set_callback(db, session_id, task_id, action == "done")):
+        raise HTTPException(404, "Call-back not found.")
+    return found
+
+
+@router.get("/clinic")
+def get_clinic(response: Response) -> dict:
+    """Everything the agent may answer from."""
+    response.headers["Cache-Control"] = "public, max-age=3600"
+    return DATA
 
 
 @router.get("/dashboard/stream")

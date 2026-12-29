@@ -11,6 +11,7 @@ from app.db import RateHit
 
 CHAT_LIMIT, CHAT_WINDOW_S = 40, 600
 WHATSAPP_LIMIT, WHATSAPP_WINDOW_S = 30, 600
+CALLBACK_LIMIT, CALLBACK_WINDOW_S = 30, 600
 
 
 def client_ip(request: Request) -> str:
@@ -34,6 +35,11 @@ def allow(db: Session, who: str, limit: int, window_s: int) -> bool:
     hits = db.scalar(select(RateHit.hits).where(RateHit.key == key, RateHit.window == window)) or 1
     db.commit()
     return hits <= limit
+
+
+def check_callbacks(db: Session, request: Request) -> None:
+    if not allow(db, "callbacks:" + client_ip(request), CALLBACK_LIMIT, CALLBACK_WINDOW_S):
+        raise HTTPException(429, "Too many changes. Please wait a few minutes and try again.", headers={"Retry-After": str(CALLBACK_WINDOW_S)})
 
 
 def check_chat(db: Session, request: Request) -> None:

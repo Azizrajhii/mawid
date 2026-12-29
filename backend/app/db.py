@@ -1,7 +1,7 @@
 """Database models and sessions (SQLite locally, Postgres in production)."""
 from datetime import date, datetime
 
-from sqlalchemy import JSON, ForeignKey, Index, String, Text, create_engine, event
+from sqlalchemy import JSON, ForeignKey, Index, String, Text, create_engine, event, insert, inspect
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
 from app.config import DATABASE_URL, SERVERLESS
@@ -14,9 +14,9 @@ class Base(DeclarativeBase):
 class Appointment(Base):
     __tablename__ = "appointments"
     id: Mapped[str] = mapped_column(String(16), primary_key=True)
-    practitioner_id: Mapped[str] = mapped_column(String(32))
+    practitioner_id: Mapped[str] = mapped_column(String(32), active_history=True)  # _record_move needs the old value
     service_id: Mapped[str] = mapped_column(String(32))
-    start_at: Mapped[datetime]
+    start_at: Mapped[datetime] = mapped_column(active_history=True)
     end_at: Mapped[datetime]
     patient_name: Mapped[str] = mapped_column(String(80))
     phone: Mapped[str] = mapped_column(String(20))
@@ -63,6 +63,35 @@ class Task(Base):
     channel: Mapped[str] = mapped_column(String(10))
     session_id: Mapped[str] = mapped_column(String(80), default="")
     created_at: Mapped[datetime]
+
+
+class AppointmentMove(Base):
+    """Where a moved appointment was before. No foreign key: a reset by a version without this table must still work."""
+    __tablename__ = "appointment_moves"
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    appointment_id: Mapped[str] = mapped_column(String(16), index=True)
+    from_practitioner_id: Mapped[str] = mapped_column(String(32))
+    from_start: Mapped[datetime]
+    to_practitioner_id: Mapped[str] = mapped_column(String(32))
+    to_start: Mapped[datetime]
+    moved_at: Mapped[datetime]
+
+
+@event.listens_for(Appointment, "after_update")
+def _record_move(_mapper, conn, a: Appointment) -> None:
+    """Same transaction as the move itself: a refused move leaves nothing."""
+    old = {name: (inspect(a).attrs[name].history.deleted or [getattr(a, name)])[0] for name in ("practitioner_id", "start_at")}
+    if (old["practitioner_id"], old["start_at"]) != (a.practitioner_id, a.start_at):
+        conn.execute(insert(AppointmentMove).values(appointment_id=a.id, from_practitioner_id=old["practitioner_id"], from_start=old["start_at"],
+                                                    to_practitioner_id=a.practitioner_id, to_start=a.start_at, moved_at=a.updated_at))
+
+
+class TaskDone(Base):
+    """A call-back marked as done. `task_created_at` tells it apart from a later task that reuses the id after a reset."""
+    __tablename__ = "task_done"
+    task_id: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+    task_created_at: Mapped[datetime]
+    done_at: Mapped[datetime]
 
 
 class WhatsAppEvent(Base):
