@@ -30,7 +30,7 @@ Write "teeth cleaning next week in the morning", pick a time, confirm. The appoi
 
 The clinic in the demo is fictional.
 
-Live demo: [LIVE_DEMO_URL] · Code: https://github.com/Azizrajhii/mawid
+Live demo: https://mawid-nu-one.vercel.app · Code: https://github.com/Azizrajhii/mawid
 
 ## Skills / tags
 AI Agent Development · Function Calling · Gemini API · WhatsApp Business API · Chatbot Development · Python · FastAPI · PostgreSQL · React · TypeScript · Tailwind CSS

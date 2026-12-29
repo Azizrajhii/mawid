@@ -1,6 +1,6 @@
 # Mawid · موعد: an AI agent that books appointments by chat
 
-[![Live demo](https://img.shields.io/badge/live%20demo-coming%20soon-lightgrey)](#deploy)
+[![Live demo](https://img.shields.io/badge/live%20demo-online-2ea44f)](https://mawid-nu-one.vercel.app)
 [![CI](https://github.com/Azizrajhii/mawid/actions/workflows/ci.yml/badge.svg)](https://github.com/Azizrajhii/mawid/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
