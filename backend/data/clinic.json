@@ -1,0 +1,94 @@
+{
+  "fictional": true,
+  "name": "Clinique Dentaire Nour El Ain",
+  "notice": "Fictional demo clinic. The people, address, phone number and prices are invented.",
+  "address": "12 rue des Jasmins (adresse fictive), 1002 Tunis",
+  "phone": "+216 70 000 000",
+  "timezone": "Africa/Tunis",
+  "currency": "TND",
+  "lead_time_hours": 2,
+  "booking_horizon_days": 90,
+  "slot_step_minutes": 30,
+  "opening_hours": {"mon": ["09:00", "18:00"], "tue": ["09:00", "18:00"], "wed": ["09:00", "18:00"], "thu": ["09:00", "18:00"], "fri": ["09:00", "18:00"], "sat": ["09:00", "13:00"]},
+  "practitioners": [
+    {
+      "id": "amel", "name": "Dr Amel Zitouna", "initials": "AZ",
+      "role": {"fr": "Dentiste généraliste", "en": "General dentist", "ar": "طبيبة أسنان عامة"},
+      "hours": {"mon": ["09:00", "18:00"], "tue": ["09:00", "18:00"], "wed": ["09:00", "18:00"], "thu": ["09:00", "18:00"], "fri": ["09:00", "18:00"], "sat": ["09:00", "13:00"]},
+      "lunch": ["13:00", "14:00"],
+      "services": ["consultation", "detartrage", "composite", "extraction", "devitalisation", "blanchiment", "urgence"]
+    },
+    {
+      "id": "karim", "name": "Dr Karim Sahlouni", "initials": "KS",
+      "role": {"fr": "Orthodontiste", "en": "Orthodontist", "ar": "أخصائي تقويم الأسنان"},
+      "hours": {"mon": ["10:00", "18:00"], "wed": ["10:00", "18:00"], "thu": ["10:00", "18:00"], "fri": ["09:00", "17:00"]},
+      "lunch": ["13:00", "14:00"],
+      "services": ["ortho-consultation", "ortho-controle", "gouttiere"]
+    },
+    {
+      "id": "ines", "name": "Dr Ines Marjane", "initials": "IM",
+      "role": {"fr": "Dentiste pédiatrique", "en": "Pediatric dentist", "ar": "طبيبة أسنان الأطفال"},
+      "hours": {"tue": ["09:00", "17:00"], "wed": ["09:00", "17:00"], "thu": ["09:00", "17:00"], "fri": ["09:00", "17:00"], "sat": ["09:00", "13:00"]},
+      "lunch": ["12:00", "13:00"],
+      "services": ["pediatrie", "scellement", "urgence"]
+    }
+  ],
+  "services": [
+    {"id": "consultation", "minutes": 30, "price": 50, "name": {"fr": "Consultation dentaire", "en": "Dental check-up", "ar": "فحص الأسنان"}, "description": {"fr": "Examen complet et plan de traitement.", "en": "Full exam and treatment plan."}, "aliases": ["consultation", "contrôle", "check-up", "checkup", "exam", "visite", "fahs", "nchouf tbib", "فحص", "كشف"]},
+    {"id": "detartrage", "minutes": 30, "price": 80, "name": {"fr": "Détartrage", "en": "Teeth cleaning", "ar": "تنظيف الأسنان"}, "description": {"fr": "Élimination du tartre et polissage.", "en": "Scaling (tartar removal) and polishing."}, "aliases": ["détartrage", "nettoyage", "cleaning", "scaling", "tandhif", "tandhif snin", "ndhafa", "تنظيف", "ازالة الجير"]},
+    {"id": "composite", "minutes": 45, "price": 120, "name": {"fr": "Soin de carie (composite)", "en": "Cavity filling (composite)", "ar": "حشو تسوس"}, "description": {"fr": "Traitement d'une carie et obturation en composite, par dent.", "en": "Cavity treatment with a tooth-coloured composite filling, per tooth."}, "aliases": ["carie", "composite", "plombage", "filling", "cavity", "sousa", "soussa", "حشو", "تسوس", "سوسة"]},
+    {"id": "extraction", "minutes": 45, "price": 100, "name": {"fr": "Extraction simple", "en": "Simple extraction", "ar": "قلع سن بسيط"}, "description": {"fr": "Extraction d'une dent sans chirurgie.", "en": "Removal of one tooth, without surgery."}, "aliases": ["extraction", "arracher", "pull a tooth", "tooth removal", "nna7i senna", "na7i dharsa", "nqala3", "خلع", "قلع"]},
+    {"id": "devitalisation", "minutes": 90, "price": 250, "name": {"fr": "Dévitalisation", "en": "Root canal treatment", "ar": "علاج عصب السن"}, "description": {"fr": "Traitement de racine, par dent.", "en": "Root canal, per tooth."}, "aliases": ["dévitalisation", "traitement de racine", "root canal", "nerf", "3sab", "عصب"]},
+    {"id": "blanchiment", "minutes": 60, "price": 450, "name": {"fr": "Blanchiment", "en": "Teeth whitening", "ar": "تبييض الأسنان"}, "description": {"fr": "Blanchiment au fauteuil, une séance.", "en": "In-chair whitening, one session."}, "aliases": ["blanchiment", "whitening", "bleaching", "tabyidh", "tebyidh", "تبييض"]},
+    {"id": "ortho-consultation", "minutes": 45, "price": 70, "name": {"fr": "Consultation orthodontie", "en": "Orthodontic consultation", "ar": "استشارة تقويم الأسنان"}, "description": {"fr": "Premier bilan orthodontique, enfant ou adulte.", "en": "First orthodontic assessment, child or adult."}, "aliases": ["orthodontie", "orthodontiste", "orthodontic", "orthodontist", "braces", "appareil dentaire", "bagues", "ta9wim", "تقويم"]},
+    {"id": "ortho-controle", "minutes": 30, "price": 60, "name": {"fr": "Contrôle d'appareil", "en": "Braces adjustment", "ar": "مراقبة التقويم"}, "description": {"fr": "Réglage et suivi d'un appareil déjà posé.", "en": "Adjustment of braces that are already fitted."}, "aliases": ["contrôle appareil", "contrôle d'appareil", "réglage bagues", "braces adjustment", "مراقبة التقويم"]},
+    {"id": "gouttiere", "minutes": 60, "price": 600, "name": {"fr": "Gouttière dentaire", "en": "Dental aligner / night guard", "ar": "واقي أسنان شفاف"}, "description": {"fr": "Empreinte et gouttière sur mesure, par arcade.", "en": "Impression and custom tray, per arch."}, "aliases": ["gouttière", "aligner", "night guard", "mouth guard", "retainer", "goutiere"]},
+    {"id": "pediatrie", "minutes": 30, "price": 50, "name": {"fr": "Consultation enfant", "en": "Children's check-up", "ar": "فحص أسنان الأطفال"}, "description": {"fr": "Examen pour les enfants jusqu'à 14 ans.", "en": "Check-up for children up to 14."}, "aliases": ["enfant", "pédiatrie", "pédiatrique", "kid", "child", "children", "weldi", "benti", "sghir", "sghar", "طفل", "ابني", "ابنتي", "أطفال"]},
+    {"id": "scellement", "minutes": 30, "price": 60, "name": {"fr": "Scellement de sillons (enfant)", "en": "Fissure sealant (child)", "ar": "سد الشقوق للأطفال"}, "description": {"fr": "Protection des molaires contre les caries, par dent.", "en": "Protects molars from cavities, per tooth."}, "aliases": ["scellement", "sealant", "sillons"]},
+    {"id": "urgence", "minutes": 30, "price": 70, "name": {"fr": "Urgence dentaire", "en": "Dental emergency visit", "ar": "حالة أسنان مستعجلة"}, "description": {"fr": "Prise en charge rapide de la douleur ; les soins éventuels sont facturés à part.", "en": "Fast visit for pain; any treatment is charged separately."}, "aliases": ["urgence", "urgent", "emergency", "douleur", "toothache", "wji3a", "مستعجل", "طوارئ"]}
+  ],
+  "holidays": [
+    {"date": "2027-01-01", "name": {"fr": "Jour de l'an", "en": "New Year's Day"}},
+    {"date": "2027-03-09", "name": {"fr": "Aïd el-Fitr (date estimée)", "en": "Eid al-Fitr (estimated date)"}},
+    {"date": "2027-03-10", "name": {"fr": "Aïd el-Fitr (date estimée)", "en": "Eid al-Fitr (estimated date)"}},
+    {"date": "2027-03-11", "name": {"fr": "Aïd el-Fitr (date estimée)", "en": "Eid al-Fitr (estimated date)"}},
+    {"date": "2027-03-20", "name": {"fr": "Fête de l'indépendance", "en": "Independence Day"}},
+    {"date": "2027-04-09", "name": {"fr": "Journée des martyrs", "en": "Martyrs' Day"}},
+    {"date": "2027-05-01", "name": {"fr": "Fête du travail", "en": "Labour Day"}},
+    {"date": "2027-05-16", "name": {"fr": "Aïd el-Adha (date estimée)", "en": "Eid al-Adha (estimated date)"}},
+    {"date": "2027-05-17", "name": {"fr": "Aïd el-Adha (date estimée)", "en": "Eid al-Adha (estimated date)"}},
+    {"date": "2027-06-06", "name": {"fr": "Nouvel an de l'Hégire (date estimée)", "en": "Islamic New Year (estimated date)"}},
+    {"date": "2027-07-25", "name": {"fr": "Fête de la République", "en": "Republic Day"}},
+    {"date": "2027-08-13", "name": {"fr": "Fête de la femme", "en": "Women's Day"}},
+    {"date": "2027-08-14", "name": {"fr": "Mouled (date estimée)", "en": "Mawlid (estimated date)"}},
+    {"date": "2027-10-15", "name": {"fr": "Fête de l'évacuation", "en": "Evacuation Day"}},
+    {"date": "2027-12-17", "name": {"fr": "Fête de la révolution", "en": "Revolution Day"}}
+  ],
+  "info": {
+    "hours": {"fr": "Du lundi au vendredi de 09:00 à 18:00, le samedi de 09:00 à 13:00. Fermé le dimanche et les jours fériés.", "en": "Monday to Friday 09:00 to 18:00, Saturday 09:00 to 13:00. Closed on Sundays and public holidays."},
+    "address": {"fr": "12 rue des Jasmins, 1002 Tunis (adresse fictive).", "en": "12 rue des Jasmins, 1002 Tunis (fictional address)."},
+    "contact": {"fr": "Téléphone : +216 70 000 000 (numéro fictif), pendant les heures d'ouverture.", "en": "Phone: +216 70 000 000 (fictional number), during opening hours."},
+    "payment": {"fr": "Espèces, carte bancaire et chèque. Le paiement se fait à la fin de la séance. Pas de paiement en plusieurs fois.", "en": "Cash, bank card and cheque. You pay at the end of the visit. No instalment plans."},
+    "cancellation": {"fr": "Annulation ou report gratuit jusqu'à 24 h avant le rendez-vous. À moins de 24 h, c'est encore possible, mais merci d'appeler aussi la clinique. Aucun frais n'est facturé.", "en": "Cancel or reschedule free of charge up to 24 h before the appointment. With less than 24 h it is still possible, but please also call the clinic. No fee is charged."},
+    "what_to_bring": {"fr": "Pièce d'identité, carnet CNAM si vous en avez un, radios récentes et la liste de vos médicaments.", "en": "ID, your CNAM booklet if you have one, recent X-rays and a list of your medication."},
+    "parking": {"fr": "Parking gratuit de 10 places derrière la clinique.", "en": "Free 10-space car park behind the clinic."},
+    "cnam": {"fr": "La clinique remplit le bulletin de soins CNAM. Vous payez la séance, puis la CNAM vous rembourse selon votre filière ; la clinique ne connaît pas le montant remboursé.", "en": "The clinic fills in the CNAM (Tunisian health insurance) form. You pay for the visit, then CNAM refunds you according to your plan; the clinic does not know the refunded amount."},
+    "emergency": {"fr": "Pour une douleur forte, demandez le premier créneau d'urgence et appelez la clinique. En cas de danger vital, appelez le 190 (SAMU).", "en": "For strong pain, ask for the earliest emergency slot and call the clinic. If life is at risk, call 190 (SAMU)."}
+  },
+  "faq": [
+    {"q": {"fr": "Faut-il un rendez-vous ?", "en": "Do I need an appointment?"}, "a": {"fr": "Oui, la clinique reçoit uniquement sur rendez-vous, urgences comprises.", "en": "Yes, the clinic sees patients by appointment only, emergencies included."}},
+    {"q": {"fr": "Combien de temps à l'avance puis-je réserver ?", "en": "How far ahead can I book?"}, "a": {"fr": "De 2 heures à 90 jours à l'avance.", "en": "From 2 hours to 90 days ahead."}},
+    {"q": {"fr": "Le détartrage fait-il mal ?", "en": "Does teeth cleaning hurt?"}, "a": {"fr": "La plupart des patients ne ressentent qu'une légère sensibilité. Signalez toute gêne au dentiste pendant la séance.", "en": "Most patients only feel slight sensitivity. Tell the dentist if anything is uncomfortable."}},
+    {"q": {"fr": "À quelle fréquence faire un détartrage ?", "en": "How often should I have a cleaning?"}, "a": {"fr": "La clinique propose un détartrage par an ; votre dentiste peut conseiller un autre rythme.", "en": "The clinic suggests one cleaning a year; your dentist may advise a different rhythm."}},
+    {"q": {"fr": "À partir de quel âge recevez-vous les enfants ?", "en": "From what age do you see children?"}, "a": {"fr": "Dès 3 ans, avec Dr Ines Marjane.", "en": "From age 3, with Dr Ines Marjane."}},
+    {"q": {"fr": "Un parent doit-il accompagner l'enfant ?", "en": "Must a parent come with the child?"}, "a": {"fr": "Oui, un parent ou tuteur doit être présent pour tout patient de moins de 18 ans.", "en": "Yes, a parent or guardian must be present for patients under 18."}},
+    {"q": {"fr": "Que se passe-t-il si je suis en retard ?", "en": "What if I am late?"}, "a": {"fr": "Au-delà de 15 minutes de retard, le rendez-vous peut être reporté.", "en": "If you are more than 15 minutes late, the appointment may be rescheduled."}},
+    {"q": {"fr": "Le devis est-il gratuit ?", "en": "Is a quote free?"}, "a": {"fr": "Oui, un devis écrit est remis gratuitement après la consultation.", "en": "Yes, you get a free written quote after the check-up."}},
+    {"q": {"fr": "La clinique est-elle accessible en fauteuil roulant ?", "en": "Is the clinic wheelchair accessible?"}, "a": {"fr": "Oui, la clinique est au rez-de-chaussée avec une rampe d'accès.", "en": "Yes, the clinic is on the ground floor with an access ramp."}},
+    {"q": {"fr": "Quelles langues parlez-vous ?", "en": "Which languages do you speak?"}, "a": {"fr": "Arabe, français et anglais.", "en": "Arabic, French and English."}},
+    {"q": {"fr": "Faites-vous des implants ?", "en": "Do you do dental implants?"}, "a": {"fr": "Non, la clinique ne pose pas d'implants.", "en": "No, the clinic does not place implants."}},
+    {"q": {"fr": "Combien de séances pour un blanchiment ?", "en": "How many whitening sessions are needed?"}, "a": {"fr": "Une séance de 60 minutes. Une consultation préalable est recommandée.", "en": "One 60-minute session. A check-up beforehand is recommended."}},
+    {"q": {"fr": "Peut-on faire une radio sur place ?", "en": "Do you take X-rays on site?"}, "a": {"fr": "Oui, la clinique dispose d'une radio panoramique ; le dentiste décide si elle est nécessaire.", "en": "Yes, the clinic has a panoramic X-ray machine; the dentist decides if one is needed."}},
+    {"q": {"fr": "Mes données sont-elles protégées ?", "en": "Is my data protected?"}, "a": {"fr": "Ceci est une démo : n'entrez pas de vraies données. Les rendez-vous de démonstration sont effacés chaque nuit.", "en": "This is a demo: do not enter real data. Demo bookings are wiped every night."}}
+  ]
+}
