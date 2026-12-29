@@ -1,0 +1,88 @@
+/* /clinic/*: a sidebar from 1024, a bottom tab bar below it. The document scrolls; nothing inside it does. */
+@layer components {
+  .clinic-side { display: none; }
+  .clinic-main { min-width: 0; width: 100%; max-width: 89rem; padding: 0.25rem 1rem calc(var(--size-tabbar) + 2.5rem + env(safe-area-inset-bottom)); }
+  .side-link { display: flex; align-items: center; gap: 0.75rem; min-height: var(--size-touch); padding-inline: 0.75rem; border-radius: var(--radius-control); }
+  .side-link:hover { background: var(--color-raised); }
+  .side-link[aria-current='page'] { background: var(--color-primary-soft); color: var(--color-on-primary-soft); font-weight: 600; }
+
+  .tabbar { position: fixed; inset: auto 0 0; z-index: 30; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: env(safe-area-inset-bottom); border-top: 1px solid var(--color-border); background: var(--color-surface); }
+  .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.125rem; height: var(--size-tabbar); font-family: var(--font-dense); font-stretch: var(--wdth-dense); font-size: 0.75rem; font-weight: 600; line-height: 1rem; color: var(--color-text-muted); }
+  .tab-icon { position: relative; display: grid; place-items: center; width: 3rem; height: 1.625rem; border-radius: var(--radius-control); }
+  .tab[aria-current='page'] { color: var(--color-text); }
+  .tab[aria-current='page'] .tab-icon { background: var(--color-primary-soft); color: var(--color-on-primary-soft); }
+  .tab:focus-visible { outline-offset: -3px; }
+
+  .your-booking { display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 0.25rem 1rem; min-height: 7rem; padding: 0.75rem 1rem; border-radius: var(--radius-surface); font-size: 1rem; }
+  .own-button { display: inline-flex; align-items: center; min-height: var(--size-touch); padding-inline: 1rem; border-radius: var(--radius-control); background: var(--color-on-own); color: var(--color-own); font-size: 0.875rem; font-weight: 600; }
+  .own-button:hover { box-shadow: inset 0 0 0 2px var(--color-own); }
+  .own-button:active { box-shadow: inset 0 0 0 3px var(--color-own); }
+
+  .board { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-surface); background: var(--color-surface); }
+  .board > * { min-width: 0; padding: 0.875rem 1rem; }
+  .board-today { grid-column: 1 / -1; display: flex; align-items: center; gap: 1rem; min-height: 5rem; }
+  .board-week { grid-column: 1 / -1; border-block: 1px solid var(--color-border); }
+  .board-cell { display: flex; align-items: center; gap: 0.625rem; min-height: 4rem; }
+  .board-cell:last-child { border-inline-start: 1px solid var(--color-border); }
+  .channel-bar { display: flex; gap: 2px; margin-top: 0.5rem; }
+  .channel-bar > li { flex: 1 1 0; min-width: 5.25rem; padding: 0.375rem 0.5rem; font-size: 0.75rem; line-height: 1.25rem; white-space: nowrap; }
+
+  .row-link { position: relative; }
+  .row-link:hover { background: var(--color-raised); }
+  .row-target::after { content: ''; position: absolute; inset: 0; }
+  .row-target:focus-visible { outline: none; }
+  .row-target:focus-visible::after { outline: 3px solid var(--color-focus); outline-offset: -3px; }
+
+  @media (min-width: 768px) {
+    .clinic-main { padding-inline: 1.5rem; }
+    .your-booking { flex-wrap: nowrap; min-height: 5.5rem; padding-inline: 1.5rem; }
+    .board { grid-template-columns: 1fr 1fr; }
+  }
+  @media (min-width: 1024px) {
+    .tabbar { display: none; }
+    .clinic-side { position: sticky; top: var(--size-banner); display: flex; flex: none; flex-direction: column; width: var(--size-sidebar); height: calc(100dvh - var(--size-banner)); padding: 1rem 0.75rem; overflow-y: auto; border-inline-end: 1px solid var(--color-border); background: var(--color-surface); }
+    .clinic-side > * { flex: none; }
+    .clinic-main { padding: 1.5rem 1.5rem 4rem; }
+    .board { grid-template-columns: 3fr 5fr 2fr 2fr; }
+    .board > * { grid-column: auto; min-height: 7rem; padding: 1rem 1.25rem; border: 0; }
+    .board > * + * { border-inline-start: 1px solid var(--color-border); }
+    .board-today { flex-direction: row; }
+    .board-week { display: flex; flex-direction: column; justify-content: center; }
+    .board-cell { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.375rem; }
+  }
+  @media (min-width: 1280px) { .clinic-main { padding-inline: 2rem; } }
+}
+
+/* Day view: 56 px per half hour. Blocks are placed by minutes, from --s to --e. */
+@layer components {
+  .day-grid { --scale: calc(var(--size-half-hour) / 30); --axis: var(--size-axis-col); }
+  .day-grid-head { position: sticky; top: var(--size-banner); z-index: 20; display: grid; grid-template-columns: var(--axis) repeat(3, minmax(0, 1fr)); align-items: center; min-height: 3.25rem; border-bottom: 1px solid var(--color-border); background: var(--color-raised); line-height: 1.25; }
+  .day-grid-head > div { min-width: 0; padding-inline: 0.625rem; }
+  .day-grid-body { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); padding-inline-start: var(--axis); height: calc((var(--to) - var(--from)) * var(--scale)); background: var(--color-surface); }
+  .grid-hour, .grid-item, .grid-now { position: absolute; top: calc((var(--s) - var(--from)) * var(--scale)); height: calc((var(--e) - var(--s)) * var(--scale)); }
+  .grid-hour { inset-inline: 0; border-top: 1px solid var(--color-border); padding: 0.375rem 0 0 0.375rem; color: var(--color-text-muted); font-size: 1.25rem; line-height: 1; }
+  .grid-hour::after { content: ''; position: absolute; inset-inline: var(--axis) 0; top: 50%; border-top: 1px dotted var(--color-border); }
+  .grid-col { position: relative; min-width: 0; border-inline-start: 1px solid var(--color-border); }
+  .grid-item { inset-inline: 0; }
+  .grid-visit { inset-inline: 2px; height: calc((var(--e) - var(--s)) * var(--scale) - 2px); margin-top: 1px; scroll-margin-block: 7rem; }
+  .grid-now { inset-inline: var(--axis) 0; z-index: 5; height: 0; border-top: 2px solid var(--color-text); pointer-events: none; }
+  .grid-now::before { content: ''; position: absolute; inset-inline-start: -4px; top: -5px; width: 8px; height: 8px; border-radius: 50%; background: var(--color-text); }
+  @media (min-width: 768px) { .day-grid-body { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .grid-hour { padding: 0.5rem 0 0 0.75rem; font-size: 1.5rem; } }
+
+  .week-grid { width: 100%; table-layout: fixed; border-collapse: collapse; background: var(--color-surface); }
+  .week-grid thead th { padding: 0.5rem 0.25rem; background: var(--color-raised); font-family: var(--font-dense); font-stretch: var(--wdth-dense); font-size: 0.8125rem; font-weight: 600; text-align: start; }
+  .week-grid thead th:first-child { width: 3rem; }
+  .week-grid :is(td, tbody th) { height: 4rem; padding: 0.25rem; border-top: 1px solid var(--color-border); border-inline-start: 1px solid var(--color-border); text-align: start; }
+  .week-grid tbody th { border-inline-start: 0; line-height: 1.1; padding-inline-start: 0.5rem; }
+  .week-grid th[aria-current] { box-shadow: inset 0 -3px 0 var(--color-text); }
+  .week-cell { display: block; padding: 0.25rem; border-radius: 4px; }
+  .week-cell:hover { box-shadow: inset 0 0 0 1px var(--color-border-strong); }
+  .week-cell:focus-visible { outline-offset: -3px; }
+  @media (min-width: 768px) {
+    .week-grid thead th { padding: 0.75rem; font-size: 0.875rem; }
+    .week-grid thead th:first-child { width: 4.5rem; }
+    .week-grid :is(td, tbody th) { height: 5.25rem; }
+    .week-cell { padding: 0.375rem; }
+  }
+}
