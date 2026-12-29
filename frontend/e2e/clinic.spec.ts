@@ -76,6 +76,7 @@ test('a call-back is marked as done, stays done after a reload, and can be undon
   const row = page.getByTestId('callback-row').first()
   await row.getByRole('button', { name: /^Mark as done/ }).click()
   await expect(row).toContainText(/Done \d\d:\d\d/)
+  await expect(row.getByRole('button', { name: /^Undo/ })).toBeFocused() // the keyboard stays where it was
   const reason = (await row.locator('[dir=auto]').textContent())!
   await page.reload()
   const same = page.getByTestId('callback-row').filter({ hasText: reason })

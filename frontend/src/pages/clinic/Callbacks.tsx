@@ -89,8 +89,8 @@ function Row({ item: c, today, onChange, onGone }: { item: Callback; today: stri
         <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs"><span>{c.phone ?? 'No number yet'}</span><ChannelMark channel={c.channel} />{c.mine && <YoursTag />}{done && <span className="inline-flex items-center gap-1 font-semibold text-success-ink"><Check className="size-4" aria-hidden /> Done {clock(c.done_at!)}</span>}</p>
         <p role={error ? 'alert' : undefined} className="min-h-5 text-xs font-semibold text-danger">{error}</p>
       </div>
-      <div className="callback-action col-start-2 md:col-start-3 md:row-start-1">
-        <button type="button" onClick={() => void toggle()} aria-disabled={busy || undefined} aria-busy={busy || undefined} aria-label={label} className={`btn btn-sm w-full ${done ? 'btn-ghost' : 'btn-secondary'}`}>{busy && <LoaderCircle className="spinner size-4" aria-hidden />}{done ? 'Undo' : 'Mark as done'}</button>
+      <div className="col-start-2 md:col-start-3 md:row-start-1">
+        <button type="button" onClick={() => void toggle()} aria-disabled={busy || undefined} aria-busy={busy || undefined} aria-label={label} className={`btn btn-sm w-full ${done ? 'btn-ghost' : 'btn-secondary'}`}>{busy && <LoaderCircle className="spinner size-4" aria-hidden />}<span className="callback-action"><span key={String(done)}>{done ? 'Undo' : 'Mark as done'}</span></span></button>
       </div>
     </li>
   )
