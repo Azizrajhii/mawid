@@ -18,3 +18,4 @@ playwright-report/
 PROMPT*.md
 frontend/demo-frames/
 eval/cache/
+backend/e2e.sqlite*

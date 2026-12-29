@@ -1,0 +1,81 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/figtree/wght.css';
+@import '@fontsource-variable/noto-sans-arabic/wght.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* White walls and blue doors: warm neutrals and one accent. Text colours meet WCAG AA on every surface below. */
+:root {
+  color-scheme: light;
+  --bg: #f6f4ef;
+  --surface: #ffffff;
+  --surface-2: #faf9f6;
+  --surface-3: #efece5;
+  --text: #1b2430;
+  --muted: #586170;
+  --line: #e3dfd6;
+  --line-strong: #8b8f98;
+  --accent: #1d4fb8;
+  --accent-hover: #17409a;
+  --on-accent: #ffffff;
+  --accent-soft: #e8effc;
+  --accent-text: #1a469f;
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #0f141b;
+  --surface: #171e28;
+  --surface-2: #1b2430;
+  --surface-3: #25303e;
+  --text: #e9edf3;
+  --muted: #a5b0be;
+  --line: #2c3745;
+  --line-strong: #6f7c8d;
+  --accent: #8ab1ff;
+  --accent-hover: #a5c3ff;
+  --on-accent: #0d1420;
+  --accent-soft: #1f2f4d;
+  --accent-text: #a9c5ff;
+}
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --font-sans: 'Figtree Variable', 'Noto Sans Arabic Variable', 'Segoe UI', Arial, sans-serif;
+  --animate-rise: rise 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-land: land 2.6s cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-dot: dot 1.1s ease-in-out infinite;
+  --animate-slide: slide 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes slide { from { transform: translateX(100%); } }
+@keyframes dot { 0%, 60%, 100% { opacity: 0.3; } 30% { opacity: 1; } }
+@keyframes land {
+  0% { opacity: 0; transform: scale(0.85); box-shadow: 0 0 0 0 var(--accent); }
+  18% { opacity: 1; transform: scale(1.04); }
+  28% { transform: scale(1); }
+  45% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 35%, transparent); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+@layer base {
+  body { background: var(--bg); color: var(--text); }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  dialog::backdrop { background: rgb(9 14 22 / 0.5); }
+}
+/* Hours a practitioner does not work */
+.off-hours { background: repeating-linear-gradient(135deg, var(--surface-3) 0 1px, transparent 1px 7px); }
