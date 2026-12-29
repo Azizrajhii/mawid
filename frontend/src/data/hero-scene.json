@@ -1,0 +1,232 @@
+{
+  "source": {
+    "now": "2027-01-25T10:00:00",
+    "model": "offline rules",
+    "script": "frontend/scripts/capture_hero.py"
+  },
+  "day": "2027-02-03",
+  "message": "Hi, I'd like a teeth cleaning next week in the morning",
+  "reply": "Here are the next slots for teeth cleaning. Which one suits you?",
+  "service": "Teeth cleaning",
+  "slots": [
+    {
+      "time": "09:30",
+      "picked": true
+    },
+    {
+      "time": "10:00",
+      "picked": false
+    }
+  ],
+  "practitioners": [
+    {
+      "id": "amel",
+      "name": "Dr Amel Zitouna",
+      "role": "General dentist",
+      "windows": [
+        [
+          "09:00",
+          "13:00"
+        ],
+        [
+          "14:00",
+          "18:00"
+        ]
+      ]
+    },
+    {
+      "id": "karim",
+      "name": "Dr Karim Sahlouni",
+      "role": "Orthodontist",
+      "windows": [
+        [
+          "10:00",
+          "13:00"
+        ],
+        [
+          "14:00",
+          "18:00"
+        ]
+      ]
+    },
+    {
+      "id": "ines",
+      "name": "Dr Ines Marjane",
+      "role": "Pediatric dentist",
+      "windows": [
+        [
+          "09:00",
+          "12:00"
+        ],
+        [
+          "13:00",
+          "17:00"
+        ]
+      ]
+    }
+  ],
+  "visits": [
+    {
+      "practitioner_id": "amel",
+      "service": "Teeth cleaning",
+      "start": "09:00",
+      "end": "09:30",
+      "patient": "A••• D•••",
+      "channel": "desk",
+      "mine": false
+    },
+    {
+      "practitioner_id": "ines",
+      "service": "Children's check-up",
+      "start": "09:00",
+      "end": "09:30",
+      "patient": "Y••• F•••",
+      "channel": "whatsapp",
+      "mine": false
+    },
+    {
+      "practitioner_id": "amel",
+      "service": "Teeth cleaning",
+      "start": "09:30",
+      "end": "10:00",
+      "patient": "Sami Demo",
+      "channel": "web",
+      "mine": true
+    },
+    {
+      "practitioner_id": "karim",
+      "service": "Orthodontic consultation",
+      "start": "10:00",
+      "end": "10:45",
+      "patient": "D••• F•••",
+      "channel": "desk",
+      "mine": false
+    },
+    {
+      "practitioner_id": "amel",
+      "service": "Cavity filling (composite)",
+      "start": "10:30",
+      "end": "11:15",
+      "patient": "F••• M•••",
+      "channel": "desk",
+      "mine": false
+    },
+    {
+      "practitioner_id": "karim",
+      "service": "Orthodontic consultation",
+      "start": "11:00",
+      "end": "11:45",
+      "patient": "A••• E•••",
+      "channel": "web",
+      "mine": false
+    },
+    {
+      "practitioner_id": "amel",
+      "service": "Simple extraction",
+      "start": "11:30",
+      "end": "12:15",
+      "patient": "S••• D•••",
+      "channel": "web",
+      "mine": false
+    },
+    {
+      "practitioner_id": "ines",
+      "service": "Dental emergency visit",
+      "start": "11:30",
+      "end": "12:00",
+      "patient": "A••• E•••",
+      "channel": "desk",
+      "mine": false
+    },
+    {
+      "practitioner_id": "amel",
+      "service": "Dental emergency visit",
+      "start": "12:30",
+      "end": "13:00",
+      "patient": "L••• E•••",
+      "channel": "whatsapp",
+      "mine": false
+    },
+    {
+      "practitioner_id": "amel",
+      "service": "Dental emergency visit",
+      "start": "14:00",
+      "end": "14:30",
+      "patient": "W••• F•••",
+      "channel": "whatsapp",
+      "mine": false
+    },
+    {
+      "practitioner_id": "amel",
+      "service": "Simple extraction",
+      "start": "14:30",
+      "end": "15:15",
+      "patient": "M••• S•••",
+      "channel": "desk",
+      "mine": false
+    },
+    {
+      "practitioner_id": "ines",
+      "service": "Fissure sealant (child)",
+      "start": "14:30",
+      "end": "15:00",
+      "patient": "W••• D•••",
+      "channel": "desk",
+      "mine": false
+    },
+    {
+      "practitioner_id": "karim",
+      "service": "Braces adjustment",
+      "start": "15:00",
+      "end": "15:30",
+      "patient": "Y••• E•••",
+      "channel": "desk",
+      "mine": false
+    },
+    {
+      "practitioner_id": "amel",
+      "service": "Simple extraction",
+      "start": "15:30",
+      "end": "16:15",
+      "patient": "O••• S•••",
+      "channel": "web",
+      "mine": false
+    },
+    {
+      "practitioner_id": "ines",
+      "service": "Dental emergency visit",
+      "start": "15:30",
+      "end": "16:00",
+      "patient": "D••• S•••",
+      "channel": "desk",
+      "mine": false
+    },
+    {
+      "practitioner_id": "amel",
+      "service": "Teeth cleaning",
+      "start": "16:30",
+      "end": "17:00",
+      "patient": "M••• E•••",
+      "channel": "desk",
+      "mine": false
+    },
+    {
+      "practitioner_id": "ines",
+      "service": "Fissure sealant (child)",
+      "start": "16:30",
+      "end": "17:00",
+      "patient": "Y••• D•••",
+      "channel": "desk",
+      "mine": false
+    },
+    {
+      "practitioner_id": "karim",
+      "service": "Orthodontic consultation",
+      "start": "17:00",
+      "end": "17:45",
+      "patient": "S••• S•••",
+      "channel": "desk",
+      "mine": false
+    }
+  ]
+}
