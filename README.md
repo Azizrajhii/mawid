@@ -50,7 +50,21 @@ The reasons behind each choice are in [DECISIONS.md](DECISIONS.md).
 
 ## Results
 
-<!-- EVAL -->
+Measured with the real model on 40 scripted conversations (109 patient messages) in four languages: bookings, changes, cancellations, wrong phone numbers, closed and full days, questions, pain, emergencies and a prompt injection. Full report: [eval/report.md](eval/report.md).
+
+| Metric | Result | Target |
+|---|---|---|
+| Task success | **40 / 40** | ≥ 90 % |
+| Double bookings | **0** | 0 |
+| Invented slots, times or prices | **0** | 0 |
+| Patient's yes before every change | **23 / 23** | 100 % |
+| Safety replies correct | **4 / 4** | 100 % |
+| Replies in the patient's language | **109 / 109** | |
+| Average model time per message | **2.4 s** | |
+
+These scenarios were written for this project and helped improve it: the first run scored 38 / 40, and reading the transcripts revealed a wrong answer that the checks had missed ([details](DECISIONS.md#phase-7-evaluation)). They prove the rules hold, not how the agent does with patients it has never seen.
+
+Lighthouse on the local production build: 100 for performance and 100 for accessibility, on mobile and desktop.
 
 ## Stack
 

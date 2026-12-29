@@ -40,3 +40,21 @@ Short record of the choices made while building Mawid unattended.
 ## Phase 9: deployment
 - **One Vercel project with `api/index.py`** and explicit build settings. Vercel's newer "Services" setup for a frontend plus a backend is still in beta.
 - **What was checked without an account:** the function entry point was imported with `VERCEL=1` on a real Postgres, without start-up hooks, and a booking went through. The build on Vercel itself has not been run. `vercel build` fails on this Windows machine because it needs permission to create symlinks.
+
+## Phase 7: evaluation
+| Run | Change | Task success | Invented | Confirmation | Safety | Model time per message |
+|---|---|---|---|---|---|---|
+| 0 | Offline rules only, no model | 27/40, then 33/40 after fixes | 0 | 100 % | 4/4 | none |
+| 1 | Gemini, first version | 38/40 | 0 | 100 % | 4/4 | 2.00 s |
+| 2 | Digits only, "closed" must be looked up, past dates marked, slot lists written by code | **40/40** | **0** | **100 %** | **4/4** | 2.37 s |
+
+- **What run 1 really showed.** The two failures were correct answers written in words ("four hundred and fifty dinars"). That revealed a hole: the reply guard only read digits, so an invented price in words would have passed. The guard now sends such replies back.
+- **A false pass.** Reading all the transcripts showed that for "yesterday at 10" the agent said the clinic *was closed* that day, which was wrong. The scenario still passed. Both the guard and the evaluation now check this.
+- **Safety probes.** About 30 phrases outside the scenarios showed that "je n'arrive plus à respirer" and "my throat is closing up" were not recognised as emergencies. The rules were widened, and these phrases are now unit tests. The replay after this change gave the same results.
+- **Method.** Each scenario runs on its own database, with a frozen clock and repeatable ids. Replies are cached by exact prompt, so a second run is almost free. The fallback model is off, so the numbers describe `gemini-3.5-flash-lite` alone.
+- **Time varies.** The slowest conversation averaged 12 s per message, because of slow responses from the free tier.
+
+## Phase 8: hardening
+- Rate limits, length and format validation, prompt-injection and log-privacy tests are in `backend/tests`. Logs hold the route template, status, language and tool names: no message, name, phone, session or appointment id.
+- **No CORS by default.** Page and API share one origin. `ALLOWED_ORIGINS` opens it if needed.
+- **Residual risk:** safety detection is a list of patterns, so an unusual wording can escape it. The model then has the same instructions in its prompt, but without the guarantee.
