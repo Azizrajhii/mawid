@@ -7,7 +7,8 @@ from collections.abc import Iterator
 from datetime import date
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy.orm import Session
@@ -16,6 +17,7 @@ from app import config
 from app.agent.core import run_turn
 from app.api import dashboard
 from app.api.ratelimit import check_chat
+from app.channels import whatsapp
 from app.db import Appointment, SessionLocal
 from app.llm import get_llm
 from app.seed import ensure_ready, reset_demo
@@ -53,7 +55,7 @@ def _sse(events: Iterator[dict]) -> StreamingResponse:
 
 @router.get("/health")
 def health() -> dict[str, object]:
-    return {"status": "ok", "demo": config.DEMO_MODE, "whatsapp": all((config.WHATSAPP_TOKEN, config.WHATSAPP_PHONE_NUMBER_ID, config.WHATSAPP_VERIFY_TOKEN, config.WHATSAPP_APP_SECRET))}
+    return {"status": "ok", "demo": config.DEMO_MODE, "whatsapp": whatsapp.enabled()}
 
 
 @router.post("/chat")
@@ -108,3 +110,38 @@ def nightly_reset(db: Db, authorization: Annotated[str, Header()] = "") -> dict[
     if not config.DEMO_MODE:
         raise HTTPException(409, "Not in demo mode: nothing was deleted.")
     return {"reset": reset_demo(db)}
+
+
+webhooks = APIRouter(prefix="/webhooks")
+
+
+@webhooks.get("/whatsapp")
+def verify_whatsapp(mode: Annotated[str, Query(alias="hub.mode")] = "", token: Annotated[str, Query(alias="hub.verify_token")] = "", challenge: Annotated[str, Query(alias="hub.challenge")] = "") -> Response:
+    """Meta calls this once, when the webhook URL is saved."""
+    if not whatsapp.enabled():
+        raise HTTPException(404, "WhatsApp is not configured.")
+    if mode != "subscribe" or not hmac.compare_digest(token.encode(), config.WHATSAPP_VERIFY_TOKEN.encode()):
+        raise HTTPException(403, "Wrong verify token.")
+    return Response(challenge, media_type="text/plain")
+
+
+@webhooks.post("/whatsapp")
+async def receive_whatsapp(request: Request, x_hub_signature_256: Annotated[str, Header()] = "") -> dict[str, str]:
+    if not whatsapp.enabled():
+        raise HTTPException(404, "WhatsApp is not configured.")
+    body = await request.body()
+    if not whatsapp.valid_signature(body, x_hub_signature_256):
+        raise HTTPException(401, "Invalid signature.")
+    # Answered before returning: a serverless function may be frozen as soon as the response is sent.
+    await run_in_threadpool(_answer_whatsapp, json.loads(body))
+    return {"status": "ok"}
+
+
+def _answer_whatsapp(payload: dict) -> None:
+    ensure_ready()
+    for message in whatsapp.parse(payload):
+        try:
+            with SessionLocal() as db:
+                whatsapp.handle(db, message)
+        except Exception:  # noqa: BLE001 - always answer 200, or Meta sends the whole batch again
+            log.exception("whatsapp message failed")

@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import config
-from app.api.routes import router
+from app.api.routes import router, webhooks
 from app.db import SessionLocal
 from app.seed import ensure_ready, reset_demo
 
@@ -33,6 +33,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(title="Mawid", description="AI booking agent for a fictional dental clinic", lifespan=lifespan, docs_url="/api/docs", openapi_url="/api/openapi.json")
 app.include_router(router)
+app.include_router(webhooks)
 if config.ALLOWED_ORIGINS:  # same origin by default: no CORS at all
     app.add_middleware(CORSMiddleware, allow_origins=config.ALLOWED_ORIGINS, allow_methods=["GET", "POST"], allow_headers=["Content-Type", "X-Session-Id"])
 
