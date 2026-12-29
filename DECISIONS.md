@@ -58,3 +58,7 @@ Short record of the choices made while building Mawid unattended.
 - Rate limits, length and format validation, prompt-injection and log-privacy tests are in `backend/tests`. Logs hold the route template, status, language and tool names: no message, name, phone, session or appointment id.
 - **No CORS by default.** Page and API share one origin. `ALLOWED_ORIGINS` opens it if needed.
 - **Residual risk:** safety detection is a list of patterns, so an unusual wording can escape it. The model then has the same instructions in its prompt, but without the guarantee.
+
+## Phase 11: continuous integration
+- **The first CI run found a real bug.** On a phone, an afternoon booking stayed off screen when the agenda opened. The tests pick random slots, so local runs had missed it. It is fixed, and a test now always books a late slot.
+- **Browser tests run one at a time.** In parallel, two tests could want the same slot. That race has its own backend test.

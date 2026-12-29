@@ -11,12 +11,12 @@ test.afterEach(() => expect(errors).toEqual([]))
 
 const mobile = () => test.info().project.name === 'mobile'
 
-/** Books any offered slot. Parallel tests may take the same one: the app then offers others, as for real visitors. */
-async function book(page: Page) {
-  await page.getByRole('button', { name: 'Book a teeth cleaning' }).click()
+/** Books any offered slot, or the latest one. */
+async function book(page: Page, latest = false) {
+  if (!latest) await page.getByRole('button', { name: 'Book a teeth cleaning' }).click()
   const slots = page.getByTestId('slots').last().getByRole('button')
   await expect(slots.first()).toBeEnabled()
-  await slots.nth(Math.floor(Math.random() * (await slots.count()))).click()
+  await (latest ? slots.last() : slots.nth(Math.floor(Math.random() * (await slots.count())))).click()
   await page.getByRole('button', { name: 'Sami Demo, 20 123 456' }).click()
   await page.getByRole('button', { name: 'Confirm', exact: true }).click()
   await expect(page.getByTestId('booked-card')).toBeVisible()
@@ -34,6 +34,14 @@ test('a visitor books in under 60 seconds and sees it in the dashboard', async (
   if (mobile()) await page.getByRole('button', { name: 'Chat', exact: true }).click()
   const href = await page.getByRole('link', { name: 'Add to calendar' }).getAttribute('href')
   expect(await (await page.request.get(href!)).text()).toContain('BEGIN:VEVENT')
+})
+
+test('an afternoon booking is scrolled into view when the agenda opens', async ({ page }) => {
+  await page.getByLabel('Your message').fill('Teeth cleaning next week in the afternoon')
+  await page.getByLabel('Your message').press('Enter')
+  await book(page, true)
+  if (mobile()) await page.getByRole('button', { name: 'See it in the agenda' }).click()
+  await expect(page.getByTestId('my-visit')).toBeInViewport({ ratio: 0.9, timeout: 5000 })
 })
 
 test('cancelling removes it from the dashboard', async ({ page }) => {

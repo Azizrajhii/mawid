@@ -10,17 +10,17 @@ const y = (t: number) => (t - OPEN) * PX
 const HOURS = Array.from({ length: (CLOSE - OPEN) / 60 }, (_, i) => OPEN + i * 60)
 
 /** One day, one column per practitioner. */
-export function Calendar({ data, day, highlight }: { data: DashboardData; day: string; highlight: string | null }) {
-  const scroller = useRef<HTMLDivElement>(null)
+export function Calendar({ data, day, highlight, open }: { data: DashboardData; day: string; highlight: string | null; open: boolean }) {
+  const landed = useRef<HTMLLIElement>(null)
   const target = data.appointments.find((a) => a.id !== null && a.id === highlight && a.date === day)
 
   useEffect(() => {
-    // Only this list scrolls, never the page.
-    if (target) scroller.current?.scrollTo({ top: Math.max(0, y(minutes(target.start)) - 120), behavior: 'smooth' })
-  }, [target?.key])
+    // 'nearest' moves the calendar and, on a phone, the dashboard around it. Nothing can scroll while that tab is hidden, hence `open`.
+    if (target) landed.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [target?.key, open])
 
   return (
-    <div ref={scroller} tabIndex={0} role="region" aria-label="Agenda of the day" className="min-h-0 flex-1 overflow-auto overscroll-contain rounded-b-3xl max-lg:max-h-[34rem]">
+    <div tabIndex={0} role="region" aria-label="Agenda of the day" className="min-h-0 flex-1 overflow-auto overscroll-contain rounded-b-3xl max-lg:max-h-[34rem]">
       <div className="sticky top-0 z-20 grid grid-cols-[2.75rem_repeat(3,minmax(0,1fr))] border-y border-line bg-surface">
         <span />
         {data.practitioners.map((p) => (
@@ -45,9 +45,10 @@ export function Calendar({ data, day, highlight }: { data: DashboardData; day: s
               {visits.map((a) => (
                 <li
                   key={a.key}
+                  ref={a.id && a.id === highlight ? landed : undefined}
                   data-testid={a.mine ? 'my-visit' : undefined}
                   title={`${a.start} to ${a.end}, ${a.service}, ${a.patient}, ${CHANNEL[a.channel]}`}
-                  className={`absolute inset-x-0.5 overflow-hidden rounded-lg px-1.5 py-0.5 text-xs leading-[1.2] sm:inset-x-1 sm:px-2 ${
+                  className={`absolute inset-x-0.5 scroll-my-28 overflow-hidden rounded-lg px-1.5 py-0.5 text-xs leading-[1.2] sm:inset-x-1 sm:px-2 ${
                     a.mine ? 'z-10 bg-accent text-on-accent' : 'border border-line bg-surface-3'
                   } ${a.id && a.id === highlight ? 'animate-land' : ''}`}
                   style={{ top: y(minutes(a.start)) + 1, height: (minutes(a.end) - minutes(a.start)) * PX - 2 }}

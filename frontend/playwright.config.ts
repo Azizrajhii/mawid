@@ -6,10 +6,10 @@ const external = process.env.BASE_URL
 const python = process.platform === 'win32' ? '.venv\\Scripts\\python.exe' : '.venv/bin/python'
 
 export default defineConfig({
+  workers: 1, // in parallel, two tests can want the same slot: that race is tested in the backend
   testDir: './e2e',
   timeout: 60_000,
   expect: { timeout: 20_000 },
-  workers: 2,
   reporter: 'list',
   use: { baseURL: external ?? 'http://127.0.0.1:8079', trace: 'retain-on-failure' },
   projects: [

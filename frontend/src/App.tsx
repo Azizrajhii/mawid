@@ -81,7 +81,7 @@ export default function App() {
             <Chat messages={messages} pending={pending} onSend={(t, a) => void send(t, a)} onShowSteps={(m) => setSteps(m.trace)} onShowAgenda={showAgenda} />
           </div>
           <div className={`h-full min-h-0 overflow-y-auto lg:overflow-visible ${tab === 'agenda' ? '' : 'max-lg:hidden'}`}>
-            <Dashboard data={data} failed={failed} day={day ?? data?.today ?? ''} highlight={highlight} onDay={setDay} onRetry={() => void refresh()} />
+            <Dashboard data={data} failed={failed} day={day ?? data?.today ?? ''} highlight={highlight} open={tab === 'agenda'} onDay={setDay} onRetry={() => void refresh()} />
           </div>
         </main>
       </div>

@@ -10,9 +10,9 @@ export const addDays = (iso: string, n: number) => {
 const format = (iso: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', ...options }).format(new Date(`${iso.slice(0, 10)}T12:00:00Z`))
 export const CHANNEL = { web: 'Web chat', whatsapp: 'WhatsApp', desk: 'Front desk' }
 
-interface Props { data: DashboardData | null; failed: boolean; day: string; highlight: string | null; onDay: (day: string) => void; onRetry: () => void }
+interface Props { data: DashboardData | null; failed: boolean; day: string; highlight: string | null; open: boolean; onDay: (day: string) => void; onRetry: () => void }
 
-export function Dashboard({ data, failed, day, highlight, onDay, onRetry }: Props) {
+export function Dashboard({ data, failed, day, highlight, open, onDay, onRetry }: Props) {
   if (!data) {
     return (
       <section aria-label="Clinic dashboard" className="grid h-full min-h-80 place-items-center text-muted">
@@ -62,7 +62,7 @@ export function Dashboard({ data, failed, day, highlight, onDay, onRetry }: Prop
           {!info || info.closed ? (
             <p className="grid min-h-60 flex-1 place-items-center px-6 text-center text-muted">Closed{info?.holiday ? ` for ${info.holiday}` : ''}</p>
           ) : (
-            <Calendar data={data} day={day} highlight={highlight} />
+            <Calendar data={data} day={day} highlight={highlight} open={open} />
           )}
         </div>
 
