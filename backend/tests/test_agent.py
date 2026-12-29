@@ -146,6 +146,9 @@ def test_guard_reads_facts():
     assert problems("Le soin dure 1h30.", sources, today, "fr", False) == []
     assert len(problems("Mercredi 6 janvier à 11h, 90 dinars.", sources, today, "fr", False)) == 3
     assert problems("It is at 10:30 am.", sources, today, "en", False) == []
+    for text, lang in (("It costs four hundred and fifty Tunisian dinars.", "en"), ("Le soin coûte quatre-vingts dinars.", "fr"), ("نعمل من الساعة التاسعة صباحا.", "ar")):
+        assert any("digits" in p for p in problems(text, sources, today, lang, False)), text
+    assert problems("Hier, la clinique était fermée.", sources, today, "fr", False, checked_agenda=False)
     assert problems("Bonjour, je peux vous aider pour un rendez-vous.", sources, today, "en", False)
 
 

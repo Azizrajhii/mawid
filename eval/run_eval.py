@@ -172,6 +172,10 @@ def play(scenario: dict, llm_name: str, folder: Path) -> dict:
                             out["invented"].append(f"slot {s['id']}")
             known_times |= clocks(text) | {f"{b:%H:%M}" for i, (_, b, _) in after.items() if i == mine or i not in before}
             out["invented"] += [f"time {t}" for t in clocks(final["text"]) - known_times] + [f"price {p}" for p in map(int, MONEY.findall(final["text"])) if p not in PRICES]
+            if not final["trace"] and re.search(r"ferm[ée]|closed|مغلق|msak", final["text"]):
+                out["invented"].append("said closed without looking it up")
+            if re.search(r"(?:hundred|fifty|vingts?|cents?|خمسون|خمسين|مائة) ?(?:and \w+ )?(?:tunisian )?(?:dinar|دينار)|الساعة ال[^\W\d]", final["text"], re.I):
+                out["invented"].append("number in words, not checkable")
             spoken = detect(final["text"], scenario["lang"])
             out["languages"].append(spoken == scenario["lang"])
             out["log"].append({"patient": text, "agent": final["text"], "tools": [t["name"] for t in final["trace"]]})

@@ -22,7 +22,8 @@ def compose(tool: str, data: dict, lang: str, service_id: str | None = None) -> 
 
 
 def _slots(data: dict, lang: str) -> str:
-    facts = {"service": data["service"], "day": data.get("day", "")}
+    service = data["service"]
+    facts = {"service": service[0].lower() + service[1:], "day": data.get("day", "")}
     if data["status"] == "ok":
         if data.get("requested_time_available") is False:
             return say("time_taken", lang, time=data["requested_time"], **facts)

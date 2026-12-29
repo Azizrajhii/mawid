@@ -51,7 +51,7 @@ export function Dashboard({ data, failed, day, highlight, onDay, onRetry }: Prop
             {data.week.map((d) => {
               const on = d.date === day
               return (
-                <button key={d.date} aria-pressed={on} aria-label={`${format(d.date, { weekday: 'long', day: 'numeric', month: 'long' })}, ${d.closed ? 'closed' : `${d.count} appointments`}`} onClick={() => onDay(d.date)}
+                <button key={d.date} aria-pressed={on} onClick={() => onDay(d.date)}
                   className={`flex min-h-12 flex-col items-center justify-center rounded-xl text-sm leading-tight transition-colors ${on ? 'bg-accent text-on-accent' : 'hover:bg-surface-3'}`}>
                   <span className="font-semibold">{format(d.date, { weekday: 'short' })} {format(d.date, { day: 'numeric' })}</span>
                   <span className={`text-xs ${on ? '' : 'text-muted'}`}>{d.closed ? 'closed' : `${d.count} visits`}</span>

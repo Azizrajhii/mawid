@@ -167,7 +167,7 @@ def _offer_again(turn: _Turn, box: Toolbox, refused: dict, text: str, lang: str)
         args["service"] = refused["service"]
     result = box.run("find_slots", args)
     yield turn.record("find_slots", args, result, "code")
-    turn.answer = say(text, lang, service=result.data.get("service", ""))
+    turn.answer = compose("find_slots", result.data, lang) if text == "slots" else say(text, lang)
 
 
 def _by_model(turn: _Turn, box: Toolbox, history: list[Turn], lang: str) -> Iterator[dict]:
@@ -182,6 +182,7 @@ def _by_model(turn: _Turn, box: Toolbox, history: list[Turn], lang: str) -> Iter
         state["service"] = service.id
     last: tuple[str, dict] | None = None
     seen: list[str] = []
+    used: set[str] = set()
     rejected = False
     for _ in range(MAX_STEPS):
         system = prompt.build(now, lang, state, dates, clock_time, part, turn.channel)
@@ -198,18 +199,19 @@ def _by_model(turn: _Turn, box: Toolbox, history: list[Turn], lang: str) -> Iter
                 yield turn.record(call.name, call.args, result, "model" if llm.name != "fake" else "rules")
                 results.append((call, result.data))
                 last = (call.name, result.data)
+                used.add(call.name)
                 seen.append(json.dumps(result.data, ensure_ascii=False, default=str))
                 if result.say:
                     turn.answer = result.say
                     _suggest_identity(turn, result)
                     return
-            if len(seen) == 1 and turn.cards and turn.cards[0]["type"] == "slots" and not asks_for_information(turn.text):
+            if last and last[0] == "find_slots" and used <= {"find_slots", "find_my_appointments"} and turn.cards and turn.cards[0]["type"] == "slots" and not asks_for_information(turn.text):
                 turn.answer = compose(*last, lang)  # the slots are the whole answer: no second model call to introduce them
                 return
             turns += [Turn("assistant", reply=reply), Turn("tools", results=results)]
             continue
         sources = [*seen, system.split("# Context computed by the app")[1], turn.text, *(h.text for h in history)]
-        wrong = problems(reply.text, sources, now.date(), lang, bool(state.get("known"))) if llm.name != "fake" else []
+        wrong = problems(reply.text, sources, now.date(), lang, bool(state.get("known")), checked_agenda=bool(used)) if llm.name != "fake" else []
         if reply.text and not wrong:
             turn.answer = reply.text
             break

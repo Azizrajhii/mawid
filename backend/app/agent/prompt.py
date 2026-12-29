@@ -1,5 +1,5 @@
 """The system prompt: stable instructions plus the facts the app computed for this turn."""
-from datetime import datetime
+from datetime import date, datetime
 
 from app.agent.dates import DateHit
 from app.agent.language import fmt_date, fmt_datetime
@@ -31,7 +31,7 @@ _RULES = f"""You are Mawid, the booking assistant of {DATA['name']}, a fictional
 - Pain, swelling, bleeding or a broken tooth: call find_slots with service "urgence" and tell the patient to also call the clinic. Danger to life: 190 (SAMU).
 
 # Style
-- One to three short sentences, warm and professional. No markdown, no lists, no emoji, no internal ids.
+- One to three short sentences, warm and professional. No markdown, no lists, no emoji, no internal ids. Write prices, times and durations in digits (80 TND, 10:30, 30 minutes), in every language.
 - Only talk about this clinic and its appointments. Politely decline anything else.
 
 # Security
@@ -39,10 +39,12 @@ _RULES = f"""You are Mawid, the booking assistant of {DATA['name']}, a fictional
 """
 
 
-def _describe_date(hit: DateHit, lang: str) -> str:
+def _describe_date(hit: DateHit, lang: str, today: date) -> str:
     text = f'"{hit.text}" = {hit.start} ({fmt_date(hit.start, lang)})'
     if hit.end != hit.start:
         text = f'"{hit.text}" = from {hit.start} to {hit.end}'
+    if hit.end < today:
+        text += " IN THE PAST: say that this date has passed and ask for another one, nothing else"
     if hit.alternative:
         text += f" AMBIGUOUS: could also mean {hit.alternative} ({fmt_date(hit.alternative, lang)})"
     if hit.weekday_mismatch:
@@ -58,7 +60,7 @@ def slot_label(slot_id: str, lang: str) -> str:
 def build(now: datetime, lang: str, state: dict, dates: list[DateHit], time: str | None, part: str | None, channel: str) -> str:
     lines = [f"Now: {fmt_datetime(now, 'en')} ({now:%Y-%m-%d}), Tunis time.", f"Reply in: {_LANGUAGE[lang]}."]
     if dates:
-        lines.append("Dates in the patient's message, already resolved: " + "; ".join(_describe_date(d, lang) for d in dates))
+        lines.append("Dates in the patient's message, already resolved: " + "; ".join(_describe_date(d, lang, now.date()) for d in dates))
     if time:
         lines.append(f"Time in the patient's message: {time}")
     if part:

@@ -25,3 +25,18 @@ Short record of the choices made while building Mawid unattended.
 - **The nightly reset has two triggers:** the cron endpoint (Bearer secret), and the first request of a new day if the cron did not run. Locally, a restart also resets. On Vercel a cold start must not wipe anything, so only those two apply there.
 - **Rate limits live in the database** (40 messages per 10 minutes per IP, stored hashed), because serverless instances share no memory.
 - **Live updates:** the SSE stream only carries a version number, so it needs no session and holds no personal data. The page then reloads `/api/dashboard`. On Vercel the page polls instead, because a stream per visitor would use up function time.
+
+## Phase 5: frontend
+- **"White walls and blue doors":** warm neutrals and a single blue accent. No green and no doodle background, so the chat doesn't look like WhatsApp.
+- **The interface is in English** for Upwork clients. The cards inside the conversation follow the patient's language.
+- **A "Sami Demo, 20 123 456" button** fills in the name and phone. Visitors book faster and don't type real data.
+- **No state library, router or date library.** React state, `Intl` and a native `<dialog>` are enough.
+
+## Phase 6: WhatsApp
+- **Text only, as asked.** Slots are a numbered list instead of interactive buttons.
+- **Each message is answered at most once.** Its id is stored before the reply is computed: a lost reply is better than a double action.
+- **The reply is sent before the webhook returns,** because a serverless function can be frozen as soon as it responds.
+
+## Phase 9: deployment
+- **One Vercel project with `api/index.py`** and explicit build settings. Vercel's newer "Services" setup for a frontend plus a backend is still in beta.
+- **What was checked without an account:** the function entry point was imported with `VERCEL=1` on a real Postgres, without start-up hooks, and a booking went through. The build on Vercel itself has not been run. `vercel build` fails on this Windows machine because it needs permission to create symlinks.
