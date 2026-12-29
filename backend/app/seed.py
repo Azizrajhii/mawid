@@ -1,7 +1,7 @@
 """Demo data: a realistic, not full, agenda for this week and the next three, plus the nightly reset."""
 import logging
 import random
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 
 from sqlalchemy import delete
 from sqlalchemy.exc import IntegrityError
@@ -9,7 +9,8 @@ from sqlalchemy.orm import Session
 
 from app import clock
 from app.clinic import PRACTITIONERS, SERVICES
-from app.db import Appointment, Base, Conversation, DemoState, Message, RateHit, SlotLock, Task, WhatsAppEvent, engine
+from app.config import DEMO_MODE
+from app.db import Appointment, Base, Conversation, DemoState, Message, RateHit, SlotLock, SessionLocal, Task, WhatsAppEvent, engine
 from app.scheduling import STEP, Slot, _locks, new_appointment, working_windows
 
 log = logging.getLogger("mawid.seed")
@@ -61,18 +62,21 @@ def reset_demo(db: Session) -> bool:
     return True
 
 
-def ensure_seeded(db: Session) -> None:
-    """Seed an empty database, or one whose nightly reset did not run."""
-    state = db.get(DemoState, 1)
-    if state is None or state.seeded_on != clock.now().date():
-        reset_demo(db)
+_ready_on: date | None = None
 
 
-def create_tables() -> None:
+def ensure_ready() -> None:
+    """Create the tables once per process and, in demo mode, start every day with a fresh agenda.
+
+    Called before each request: serverless hosts may not run start-up hooks, and the nightly cron can fail."""
+    global _ready_on
+    today = clock.now().date()
+    if _ready_on == today:
+        return
     Base.metadata.create_all(engine)
-
-
-def next_reset(now: datetime) -> datetime:
-    """03:00 in Tunis, every night."""
-    target = datetime.combine(now.date(), time(3))
-    return target if now < target else target + timedelta(days=1)
+    if DEMO_MODE:
+        with SessionLocal() as db:
+            state = db.get(DemoState, 1)
+            if state is None or state.seeded_on != today:
+                reset_demo(db)
+    _ready_on = today
