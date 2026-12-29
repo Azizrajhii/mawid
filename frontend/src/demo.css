@@ -1,0 +1,35 @@
+/* /demo is one screen: only the log scrolls. Phones: log, dock, composer. From 1024: conversation on the left, the next step on the right. */
+@layer components {
+  .demo { display: flex; flex-direction: column; min-height: 100dvh; }
+  .demo-bar { display: flex; align-items: center; gap: 0.75rem; height: var(--size-bar); padding-inline: 1rem 0.5rem; border-bottom: 1px solid var(--color-border); background: var(--color-surface); }
+  .demo-main { display: flex; flex: 1; flex-direction: column; min-height: 0; outline: none; }
+  .log { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; gap: 0.75rem; min-height: 0; padding: 0.75rem 1rem; font-size: 1rem; line-height: 1.45; outline: none; }
+  .log > * { flex: none; }
+  .composer { position: sticky; bottom: 0; z-index: 10; padding: 0.5rem 1rem calc(0.5rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--color-border); background: var(--color-surface); }
+
+  .stage { position: relative; display: flex; flex: none; flex-direction: column; min-height: var(--size-dock-min); padding: 0.5rem 1rem; border-radius: var(--radius-surface) var(--radius-surface) 0 0; background: var(--color-surface); box-shadow: var(--shadow-lift); }
+  .stage .panel-step:lang(ar) { font-size: 1.0625rem; }
+  .stage-strip { margin-block: 0.5rem; }
+
+  @media (min-height: 520px) {
+    .demo { height: 100dvh; min-height: 0; }
+    .log { overflow-y: auto; overscroll-behavior: contain; }
+    .stage { max-height: 60dvh; overflow-y: auto; }
+  }
+  @media (max-width: 1023px) { .stage[data-empty] { display: none; } }
+
+  @media (min-width: 1024px) {
+    .demo { height: 100dvh; min-height: 40rem; }
+    .demo-bar { height: 3.5rem; padding-inline: 2rem 1.25rem; }
+    .demo-main { display: grid; width: 100%; max-width: 90rem; margin-inline: auto; grid-template: 'log stage' minmax(0, 1fr) 'composer stage' auto / 23.75rem minmax(0, 1fr); }
+    .log { grid-area: log; padding: 1.25rem 1.5rem; overflow-y: auto; font-size: 0.9375rem; line-height: 1.5; }
+    .composer { grid-area: composer; padding: 0.75rem 1.5rem 1rem; background: transparent; border: 0; }
+    .stage { grid-area: stage; max-height: none; padding: 0; border-radius: 0; border-inline-start: 1px solid var(--color-border); box-shadow: none; overflow-y: auto; }
+    .stage > .panel-step { position: relative; padding: 1.75rem 2rem 0; }
+    .stage > .panel-actions { order: 1; padding-top: 1.25rem; }
+    .stage > .stage-strip { order: 2; margin: auto 0 0; padding: 1rem 2rem 1.25rem; }
+    /* Tall screens: the day takes the room the panel leaves. */
+    .stage .strip { --lane: clamp(3.75rem, (100dvh - 40rem) / 3, 7rem); }
+  }
+  @media (min-width: 1280px) { .demo-main { grid-template-columns: 30rem minmax(0, 1fr); } .demo-bar { padding-inline: 2rem 1.5rem; } }
+}
