@@ -219,11 +219,12 @@ def say(key: str, lang: str, **facts: object) -> str:
 
 _YES_WORDS = {fold(w) for w in (
     "oui ouais ok okay okey d'accord daccord yes yep yeah yup sure confirm confirme confirmer confirmed parfait perfect great good fine exact exactement correct absolutely "
-    "ey eyh ay aywa ayh iwa behi bahi mriguel mrigel nconfirmi confirmi n3am na3am nعم نعم اي ايه ايوه باهي موافق اكد أؤكد اوكي تمام صحيح ممتاز اتفقنا"
+    "ey eyh ay aywa ayh iwa behi bahi mriguel mrigel nconfirmi confirmi 3aychek n3am na3am nعم نعم اي ايه ايوه باهي موافق اكد أؤكد اوكي تمام صحيح ممتاز اتفقنا"
 ).split()}
 _YES_PHRASES = ("c'est bon", "ca me va", "ca marche", "vas-y", "allez-y", "go ahead", "sounds good", "looks good", "that works", "book it", "do it", "please do", "bien sur", "of course", "على بركة الله")
 _BLOCK = {fold(w) for w in (
     "mais but plutot instead autre other another change changer sauf rather actually finalement wait attends attendez non no nope not pas don't dont "
+    "who what when where why how which qui quoi quand ou comment pourquoi combien quel quelle chkoun chnowa kifeh wa9tech 9addech win من ماذا متى اين كيف كم "
     "ama lakin la le2 mouch mech moch baddel nbaddel nbadel e5er o5ra لكن لا ليس غير بدل تغيير اخر آخر موش مش"
 ).split()}
 _NO_WORDS = {fold(w) for w in "non no nope nan stop la le2 لا كلا merci thanks thank you laisse tomber cancel annule annuler not now pas maintenant forget it never mind".split()}

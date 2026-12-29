@@ -241,7 +241,7 @@ def test_yes(text):
     assert is_yes(text) and not is_no(text)
 
 
-@pytest.mark.parametrize("text", ["non", "oui mais plutôt mercredi", "ok but at 11", "yes?", "no", "attends", "la", "oui annule", "pas d'accord", "is it ok?", "هل نعم؟", "ey ama nbadel", "bonjour"])
+@pytest.mark.parametrize("text", ["non", "oui mais plutôt mercredi", "ok but at 11", "yes?", "no", "attends", "la", "oui annule", "pas d'accord", "is it ok?", "هل نعم؟", "ey ama nbadel", "bonjour", "ok who are you", "ok combien"])
 def test_not_a_yes(text):
     assert not is_yes(text)
 

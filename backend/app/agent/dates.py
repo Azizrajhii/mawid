@@ -101,6 +101,12 @@ def resolve(text: str, today: date, explicit_only: bool = False) -> list[DateHit
     take(r"cette semaine|this week|hal jom3a|هذا الاسبوع", span(today, monday + timedelta(days=6)))
     take(r"(?:ce |this |the )?week[- ]?end", span(max(today, monday + timedelta(days=5)), monday + timedelta(days=6)))
 
+    def weekday_number(m: re.Match[str]) -> DateHit | None:  # "mercredi 13"
+        found = _month_day(int(m[2]), today)
+        return found and DateHit(m[0], found, found, weekday_mismatch=found.weekday() != _WEEKDAY[m[1]])  # type: ignore[return-value]
+
+    take(rf"({_WD}),? (?:le |the |el )?(\d{{1,2}})(?:st|nd|rd|th)?(?! ?(?:\d|h|:|/|am|pm|heures))", weekday_number)
+
     def weekday(m: re.Match[str]) -> DateHit:
         found = today + timedelta(days=(_WEEKDAY[m["d"]] - today.weekday() - 1) % 7 + 1)
         said_next = bool(m["n1"] or m["n2"])
