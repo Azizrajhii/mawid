@@ -19,3 +19,5 @@ PROMPT*.md
 frontend/demo-frames/
 eval/cache/
 backend/e2e.sqlite*
+design/
+UI-V2-REPORT.md

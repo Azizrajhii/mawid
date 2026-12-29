@@ -1,47 +1,88 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/figtree/wght.css';
+@import '@fontsource-variable/dm-sans/wght.css';
+@import '@fontsource-variable/manrope/wght.css';
+@import '@fontsource/dm-mono/latin-500.css';
 @import '@fontsource-variable/noto-sans-arabic/wght.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* White walls and blue doors: warm neutrals and one accent. Text colours meet WCAG AA on every surface below. */
+/* Clinic teal on cool greys. A soft tint always comes with its own ink: every text pair meets WCAG AA. */
 :root {
   color-scheme: light;
-  --bg: #f6f4ef;
+  --bg: #f4f6f7;
   --surface: #ffffff;
-  --surface-2: #faf9f6;
-  --surface-3: #efece5;
-  --text: #1b2430;
-  --muted: #586170;
-  --line: #e3dfd6;
-  --line-strong: #8b8f98;
-  --accent: #1d4fb8;
-  --accent-hover: #17409a;
+  --surface-2: #f8faf9;
+  --text: #172b2b;
+  --muted: #586866;
+  --line: #e0e7e5;
+  --line-strong: #82918f;
+  --accent: #087f78;
+  --accent-hover: #06665f;
   --on-accent: #ffffff;
-  --accent-soft: #e8effc;
-  --accent-text: #1a469f;
+  --accent-soft: #e5f4f1;
+  --accent-line: #a9d7d0;
+  --accent-text: #06665f;
+  --blue: #438ca5;
+  --blue-soft: #e8f2f5;
+  --blue-ink: #284c58;
+  --mint: #58a47d;
+  --mint-soft: #e6f3ed;
+  --mint-ink: #27654c;
+  --peach: #d39b61;
+  --peach-soft: #f8eee4;
+  --peach-ink: #7d5230;
+  --lilac-soft: #e8e8f8;
+  --lilac-ink: #55548f;
+  --warn-soft: #fff4e6;
+  --warn-line: #f0dfc8;
+  --warn-ink: #80501d;
+  --danger: #a63e3e;
+  --on-danger: #ffffff;
+  --danger-soft: #fff5f2;
+  --danger-line: #efd1c8;
+  --danger-ink: #7d3528;
+  --panel-shadow: 0 12px 38px rgb(25 55 51 / 0.055);
 }
 :root.dark {
   color-scheme: dark;
-  --bg: #0f141b;
-  --surface: #171e28;
-  --surface-2: #1b2430;
-  --surface-3: #25303e;
-  --text: #e9edf3;
-  --muted: #a5b0be;
-  --line: #2c3745;
-  --line-strong: #6f7c8d;
-  --accent: #8ab1ff;
-  --accent-hover: #a5c3ff;
-  --on-accent: #0d1420;
-  --accent-soft: #1f2f4d;
-  --accent-text: #a9c5ff;
+  --bg: #111b1c;
+  --surface: #192627;
+  --surface-2: #1d2c2c;
+  --text: #e8f1ef;
+  --muted: #a3b5b2;
+  --line: #2b3b3b;
+  --line-strong: #6d827f;
+  --accent: #5ac4b6;
+  --accent-hover: #8bd9cd;
+  --on-accent: #0c2220;
+  --accent-soft: #203d3a;
+  --accent-line: #35645e;
+  --accent-text: #8bd9cd;
+  --blue: #5fa9c3;
+  --blue-soft: #1f343c;
+  --blue-ink: #bfdde8;
+  --mint: #6cbb92;
+  --mint-soft: #1f382d;
+  --mint-ink: #bce3cf;
+  --peach: #dba870;
+  --peach-soft: #3a2e22;
+  --peach-ink: #f0d3b4;
+  --lilac-soft: #2e2e47;
+  --lilac-ink: #cbcaf0;
+  --warn-soft: #362b1d;
+  --warn-line: #57452e;
+  --warn-ink: #f2cf9f;
+  --danger: #f0958a;
+  --on-danger: #2b0f0b;
+  --danger-soft: #38221f;
+  --danger-line: #633a33;
+  --danger-ink: #f6c5bb;
+  --panel-shadow: 0 14px 40px rgb(0 0 0 / 0.18);
 }
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
-  --color-surface-3: var(--surface-3);
   --color-text: var(--text);
   --color-muted: var(--muted);
   --color-line: var(--line);
@@ -50,32 +91,66 @@
   --color-accent-hover: var(--accent-hover);
   --color-on-accent: var(--on-accent);
   --color-accent-soft: var(--accent-soft);
+  --color-accent-line: var(--accent-line);
   --color-accent-text: var(--accent-text);
-  --font-sans: 'Figtree Variable', 'Noto Sans Arabic Variable', 'Segoe UI', Arial, sans-serif;
-  --animate-rise: rise 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-  --animate-land: land 2.6s cubic-bezier(0.16, 1, 0.3, 1);
-  --animate-dot: dot 1.1s ease-in-out infinite;
-  --animate-slide: slide 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+  --color-blue: var(--blue);
+  --color-blue-soft: var(--blue-soft);
+  --color-blue-ink: var(--blue-ink);
+  --color-mint: var(--mint);
+  --color-mint-soft: var(--mint-soft);
+  --color-mint-ink: var(--mint-ink);
+  --color-peach: var(--peach);
+  --color-peach-soft: var(--peach-soft);
+  --color-peach-ink: var(--peach-ink);
+  --color-lilac-soft: var(--lilac-soft);
+  --color-lilac-ink: var(--lilac-ink);
+  --color-warn-soft: var(--warn-soft);
+  --color-warn-line: var(--warn-line);
+  --color-warn-ink: var(--warn-ink);
+  --color-danger: var(--danger);
+  --color-on-danger: var(--on-danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-line: var(--danger-line);
+  --color-danger-ink: var(--danger-ink);
+  --shadow-panel: var(--panel-shadow);
+  --font-sans: 'DM Sans Variable', 'Noto Sans Arabic Variable', 'Segoe UI', Arial, sans-serif;
+  --font-display: 'Manrope Variable', 'Noto Sans Arabic Variable', 'Segoe UI', Arial, sans-serif;
+  --font-mono: 'DM Mono', Consolas, monospace;
+  --animate-rise: rise 0.35s ease-out;
+  --animate-land: land 2.2s ease-in-out 2;
+  --animate-dot: dot 1s infinite;
+  --animate-slide: slide 0.25s ease-out;
 }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
-@keyframes slide { from { transform: translateX(100%); } }
-@keyframes dot { 0%, 60%, 100% { opacity: 0.3; } 30% { opacity: 1; } }
-@keyframes land {
-  0% { opacity: 0; transform: scale(0.85); box-shadow: 0 0 0 0 var(--accent); }
-  18% { opacity: 1; transform: scale(1.04); }
-  28% { transform: scale(1); }
-  45% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 35%, transparent); }
-  100% { box-shadow: 0 0 0 0 transparent; }
-}
+@keyframes slide { from { transform: translateX(25px); opacity: 0.7; } }
+@keyframes dot { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-4px); } }
+@keyframes land { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 25%, transparent); } }
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 @layer base {
   body { background: var(--bg); color: var(--text); }
   button { cursor: pointer; }
   button:disabled { cursor: default; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  dialog::backdrop { background: rgb(9 14 22 / 0.5); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  dialog::backdrop { background: rgb(10 25 24 / 0.38); }
+}
+@layer components {
+  .panel { border: 1px solid var(--line); border-radius: 17px; background: var(--surface); box-shadow: var(--panel-shadow); }
+  .eyebrow { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  /* Spaced capitals break the joins between Arabic letters. */
+  :lang(ar) .eyebrow { letter-spacing: 0; }
+  .title { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.03em; }
+  :lang(ar) .title { letter-spacing: 0; }
+  .icon-button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; flex: none; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+  .icon-button:hover { border-color: var(--accent); color: var(--accent-text); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.875rem; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--surface); color: var(--text); font-size: 0.875rem; font-weight: 700; transition: background-color 0.15s, border-color 0.15s; }
+  .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-text); }
+  .btn-primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+  .btn-primary:hover:not(:disabled) { border-color: var(--accent-hover); background: var(--accent-hover); color: var(--on-accent); }
+  .btn-danger { border-color: var(--danger); background: var(--danger); color: var(--on-danger); }
+  .btn-danger:hover:not(:disabled) { background: var(--danger); color: var(--on-danger); filter: brightness(0.93); }
+  .btn:disabled { opacity: 0.6; }
 }
 /* Hours a practitioner does not work */
-.off-hours { background: repeating-linear-gradient(135deg, var(--surface-3) 0 1px, transparent 1px 7px); }
+.off-hours { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--muted) 13%, transparent) 0 4px, transparent 4px 8px); }

@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { CalendarDays, Info, MessageCircle, Moon, Sun } from 'lucide-react'
+import { CalendarDays, ExternalLink, MessageCircle, Moon, Sparkles, Sun } from 'lucide-react'
 import type { Card, ToolStep } from './api'
 import { useChat } from './useChat'
 import { useDashboard } from './useDashboard'
@@ -31,7 +31,7 @@ export default function App() {
     }
     void refresh()
   }, [refresh])
-  const { messages, send, pending } = useChat(onChange)
+  const { messages, send, retry, pending } = useChat(onChange)
 
   function toggleTheme() {
     const next = !dark
@@ -52,43 +52,48 @@ export default function App() {
     { id: 'agenda' as const, label: 'Clinic dashboard', Icon: CalendarDays, open: showAgenda },
   ]
   return (
-    <div className="flex min-h-dvh flex-col lg:h-dvh lg:min-h-[44rem]">
-      <div className="flex h-dvh min-h-0 flex-col lg:h-auto lg:flex-1">
-        <p className="bg-accent-soft px-4 py-2 text-center text-sm font-medium text-accent-text">Demo: fictional clinic. Don't enter real personal data. Bookings are wiped every night.</p>
-        <header className="flex items-center justify-between gap-3 px-4 py-2.5 lg:px-6 lg:py-3.5">
-          <h1 className="flex items-center gap-2.5">
-            <img src="/favicon.svg" alt="" width="32" height="32" />
-            <span className="text-lg font-bold tracking-tight">Mawid</span>
-            <span className="text-muted max-md:sr-only">An AI agent that books appointments by chat</span>
-          </h1>
-          <div className="flex items-center gap-1.5">
-            <button onClick={() => setSteps(messages.findLast((m) => m.role === 'assistant')?.trace ?? [])} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 font-medium hover:bg-surface-3"><Info className="size-[1.125rem]" aria-hidden /> How it works</button>
-            <button onClick={toggleTheme} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} className="grid size-11 place-items-center rounded-xl hover:bg-surface-3">{dark ? <Sun className="size-5" aria-hidden /> : <Moon className="size-5" aria-hidden />}</button>
+    <div className="mx-auto flex min-h-dvh max-w-[104.5rem] flex-col lg:h-dvh lg:min-h-[44rem] lg:px-9">
+      <div className="flex h-dvh min-h-0 flex-col max-lg:px-3 lg:h-auto lg:flex-1">
+        <header className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 py-2.5 lg:py-3.5 xl:grid-cols-[1fr_auto_1fr]">
+          <div className="flex items-center gap-3">
+            <img src="/favicon.svg" alt="" width="38" height="38" />
+            <div>
+              <h1 className="title text-[1.4375rem] leading-none">mawid<span className="text-accent">.</span></h1>
+              <p className="mt-1 text-xs leading-tight text-muted">An AI agent that books appointments by chat</p>
+            </div>
+          </div>
+          <p className="flex items-center justify-center gap-2 rounded-[7px] border border-warn-line bg-warn-soft px-3 py-1.5 text-center text-xs font-bold text-warn-ink max-xl:order-last max-xl:col-span-full"><span aria-hidden className="size-1.5 shrink-0 rounded-full bg-peach" /> DEMO: fictional clinic. Don't enter real personal data. Bookings are wiped every night.</p>
+          <div className="flex items-center justify-end gap-2">
+            <button onClick={() => setSteps(messages.findLast((m) => m.role === 'assistant')?.trace ?? [])} className="btn border-line max-sm:w-11 max-sm:px-0"><Sparkles className="size-4" aria-hidden /> <span className="max-sm:sr-only">How it works</span></button>
+            <button onClick={toggleTheme} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} className="icon-button">{dark ? <Sun className="size-[1.125rem]" aria-hidden /> : <Moon className="size-[1.125rem]" aria-hidden />}</button>
           </div>
         </header>
 
-        <div role="group" aria-label="View" className="mx-4 mb-2 grid grid-cols-2 gap-1 rounded-2xl bg-surface-3 p-1 lg:hidden">
+        <div role="group" aria-label="View" className="mb-2 grid grid-cols-2 gap-1 rounded-xl border border-line bg-surface p-1 lg:hidden">
           {tabs.map(({ id, label, Icon, open }) => (
-            <button key={id} aria-pressed={tab === id} onClick={open} className={`relative flex min-h-11 items-center justify-center gap-2 rounded-xl text-[0.9375rem] font-semibold ${tab === id ? 'bg-surface shadow-sm' : 'text-muted'}`}>
-              <Icon className="size-[1.125rem]" aria-hidden /> {label}
-              {id === 'agenda' && unseen && tab !== 'agenda' && <span className="absolute end-2 top-2 size-2.5 rounded-full bg-accent"><span className="sr-only">new booking</span></span>}
+            <button key={id} aria-pressed={tab === id} onClick={open} className={`flex min-h-11 items-center justify-center gap-2 rounded-lg text-sm font-bold ${tab === id ? 'bg-accent-soft text-accent-text' : 'text-muted'}`}>
+              <Icon className="size-4" aria-hidden /> {label}
+              {id === 'agenda' && unseen && tab !== 'agenda' && <span className="size-2 rounded-full bg-accent"><span className="sr-only">new booking</span></span>}
             </button>
           ))}
         </div>
 
-        <main className="min-h-0 flex-1 lg:grid lg:grid-cols-[24.5rem_minmax(0,1fr)] lg:gap-6 lg:px-6">
+        <main className="min-h-0 flex-1 max-lg:pb-2 lg:grid lg:grid-cols-[minmax(22rem,0.82fr)_minmax(0,1.18fr)] lg:gap-4.5">
           <div className={`h-full min-h-0 ${tab === 'chat' ? '' : 'max-lg:hidden'}`}>
-            <Chat messages={messages} pending={pending} onSend={(t, a) => void send(t, a)} onShowSteps={(m) => setSteps(m.trace)} onShowAgenda={showAgenda} />
+            <Chat messages={messages} pending={pending} onSend={(t, a) => void send(t, a)} onRetry={retry} onShowSteps={(m) => setSteps(m.trace)} onShowAgenda={showAgenda} />
           </div>
-          <div className={`h-full min-h-0 overflow-y-auto lg:overflow-visible ${tab === 'agenda' ? '' : 'max-lg:hidden'}`}>
+          <div className={`h-full min-h-0 ${tab === 'agenda' ? '' : 'max-lg:hidden'}`}>
             <Dashboard data={data} failed={failed} day={day ?? data?.today ?? ''} highlight={highlight} open={tab === 'agenda'} onDay={setDay} onRetry={() => void refresh()} />
           </div>
         </main>
       </div>
 
-      <footer className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 px-4 py-3 text-sm text-muted">
-        <span>Built by Aziz Rajhi</span>
-        {LINKS.map(([label, href]) => <a key={label} href={href} target="_blank" rel="noopener" className="inline-flex min-h-8 items-center font-medium text-text underline decoration-line-strong underline-offset-4 hover:text-accent-text">{label}</a>)}
+      <footer className="flex flex-wrap items-center justify-between gap-x-5 px-3 text-xs text-muted max-sm:justify-center lg:px-0">
+        <span>Made by <strong className="text-text">Aziz Rajhi</strong></span>
+        <span className="flex gap-3">
+          {LINKS.map(([label, href]) => <a key={label} href={href} target="_blank" rel="noopener" className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 underline-offset-4 hover:text-accent-text hover:underline">{label} <ExternalLink className="size-3" aria-hidden /></a>)}
+        </span>
+        <span className="max-sm:hidden">A demo, not a real clinic</span>
       </footer>
       <StepsDrawer steps={steps} onClose={() => setSteps(null)} />
     </div>

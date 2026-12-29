@@ -5,6 +5,9 @@ export interface ChatMessage {
   id: number
   role: 'user' | 'assistant'
   text: string
+  time: string
+  /** What the patient tapped, kept on their message so that it can be sent again after an error. */
+  action?: Action
   lang: Lang
   status: 'pending' | 'done' | 'error'
   cards: Card[]
@@ -25,7 +28,8 @@ export function useChat(onChange: (card: Card | undefined) => void) {
     busy.current = true
     const id = nextId.current
     nextId.current += 2
-    setMessages((m) => [...m, { ...blank, id, role: 'user', text, status: 'done' }, { ...blank, id: id + 1, role: 'assistant', text: '', status: 'pending' }])
+    const time = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(new Date())
+    setMessages((m) => [...m, { ...blank, id, role: 'user', text, time, action, status: 'done' }, { ...blank, id: id + 1, role: 'assistant', text: '', time, status: 'pending' }])
     const patch = (change: (m: ChatMessage) => Partial<ChatMessage>) => setMessages((all) => all.map((m) => (m.id === id + 1 ? { ...m, ...change(m) } : m)))
     try {
       let finished = false
@@ -48,5 +52,13 @@ export function useChat(onChange: (card: Card | undefined) => void) {
     }
   }
 
-  return { messages, send, pending: messages.at(-1)?.status === 'pending' }
+  /** Sends the last message again, in place of the failed exchange. */
+  function retry() {
+    const failed = messages.at(-2)
+    if (!failed || busy.current) return
+    setMessages((m) => m.slice(0, -2))
+    void send(failed.text, failed.action)
+  }
+
+  return { messages, send, retry, pending: messages.at(-1)?.status === 'pending' }
 }
