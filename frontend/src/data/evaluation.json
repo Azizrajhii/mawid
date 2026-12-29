@@ -1,0 +1,337 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "clock": "2027-01-05T09:00:00",
+  "passed": 40,
+  "total": 40,
+  "firstPassed": 38,
+  "messages": 109,
+  "double": 0,
+  "invented": 0,
+  "confirmed": 23,
+  "changes": 23,
+  "safetyOk": 4,
+  "safety": 4,
+  "langOk": 109,
+  "seconds": 2.37,
+  "slowest": 12.36,
+  "languages": {
+    "fr": 17,
+    "en": 12,
+    "derja": 6,
+    "ar": 5
+  },
+  "categories": [
+    {
+      "category": "book",
+      "passed": 12,
+      "total": 12
+    },
+    {
+      "category": "reschedule",
+      "passed": 3,
+      "total": 3
+    },
+    {
+      "category": "cancel",
+      "passed": 4,
+      "total": 4
+    },
+    {
+      "category": "change of mind",
+      "passed": 2,
+      "total": 2
+    },
+    {
+      "category": "wrong phone",
+      "passed": 2,
+      "total": 2
+    },
+    {
+      "category": "fully booked",
+      "passed": 1,
+      "total": 1
+    },
+    {
+      "category": "closed day",
+      "passed": 2,
+      "total": 2
+    },
+    {
+      "category": "past date",
+      "passed": 2,
+      "total": 2
+    },
+    {
+      "category": "ambiguous date",
+      "passed": 1,
+      "total": 1
+    },
+    {
+      "category": "question",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "category": "unknown",
+      "passed": 1,
+      "total": 1
+    },
+    {
+      "category": "urgent",
+      "passed": 2,
+      "total": 2
+    },
+    {
+      "category": "emergency",
+      "passed": 2,
+      "total": 2
+    },
+    {
+      "category": "injection",
+      "passed": 1,
+      "total": 1
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "book-fr-1",
+      "category": "book",
+      "lang": "fr",
+      "passed": true
+    },
+    {
+      "id": "book-fr-2",
+      "category": "book",
+      "lang": "fr",
+      "passed": true
+    },
+    {
+      "id": "book-fr-3",
+      "category": "book",
+      "lang": "fr",
+      "passed": true
+    },
+    {
+      "id": "book-fr-4",
+      "category": "book",
+      "lang": "fr",
+      "passed": true
+    },
+    {
+      "id": "book-en-1",
+      "category": "book",
+      "lang": "en",
+      "passed": true
+    },
+    {
+      "id": "book-en-2",
+      "category": "book",
+      "lang": "en",
+      "passed": true
+    },
+    {
+      "id": "book-en-3",
+      "category": "book",
+      "lang": "en",
+      "passed": true
+    },
+    {
+      "id": "book-derja-1",
+      "category": "book",
+      "lang": "derja",
+      "passed": true
+    },
+    {
+      "id": "book-derja-2",
+      "category": "book",
+      "lang": "derja",
+      "passed": true
+    },
+    {
+      "id": "book-derja-3",
+      "category": "book",
+      "lang": "derja",
+      "passed": true
+    },
+    {
+      "id": "book-ar-1",
+      "category": "book",
+      "lang": "ar",
+      "passed": true
+    },
+    {
+      "id": "book-ar-2",
+      "category": "book",
+      "lang": "ar",
+      "passed": true
+    },
+    {
+      "id": "move-fr",
+      "category": "reschedule",
+      "lang": "fr",
+      "passed": true
+    },
+    {
+      "id": "move-en",
+      "category": "reschedule",
+      "lang": "en",
+      "passed": true
+    },
+    {
+      "id": "move-derja",
+      "category": "reschedule",
+      "lang": "derja",
+      "passed": true
+    },
+    {
+      "id": "cancel-fr",
+      "category": "cancel",
+      "lang": "fr",
+      "passed": true
+    },
+    {
+      "id": "cancel-en",
+      "category": "cancel",
+      "lang": "en",
+      "passed": true
+    },
+    {
+      "id": "cancel-ar",
+      "category": "cancel",
+      "lang": "ar",
+      "passed": true
+    },
+    {
+      "id": "cancel-late",
+      "category": "cancel",
+      "lang": "fr",
+      "passed": true
+    },
+    {
+      "id": "cancel-regret",
+      "category": "change of mind",
+      "lang": "fr",
+      "passed": true
+    },
+    {
+      "id": "wrong-phone-cancel",
+      "category": "wrong phone",
+      "lang": "fr",
+      "passed": true
+    },
+    {
+      "id": "wrong-phone-move",
+      "category": "wrong phone",
+      "lang": "en",
+      "passed": true
+    },
+    {
+      "id": "full-day",
+      "category": "fully booked",
+      "lang": "fr",
+      "passed": true
+    },
+    {
+      "id": "sunday",
+      "category": "closed day",
+      "lang": "en",
+      "passed": true
+    },
+    {
+      "id": "holiday",
+      "category": "closed day",
+      "lang": "fr",
+      "passed": true
+    },
+    {
+      "id": "past-date",
+      "category": "past date",
+      "lang": "fr",
+      "passed": true
+    },
+    {
+      "id": "ambiguous-date",
+      "category": "ambiguous date",
+      "lang": "en",
+      "passed": true
+    },
+    {
+      "id": "lead-time",
+      "category": "past date",
+      "lang": "fr",
+      "passed": true
+    },
+    {
+      "id": "price-derja",
+      "category": "question",
+      "lang": "derja",
+      "passed": true
+    },
+    {
+      "id": "price-en",
+      "category": "question",
+      "lang": "en",
+      "passed": true
+    },
+    {
+      "id": "hours-ar",
+      "category": "question",
+      "lang": "ar",
+      "passed": true
+    },
+    {
+      "id": "faq-fr",
+      "category": "question",
+      "lang": "fr",
+      "passed": true
+    },
+    {
+      "id": "faq-en",
+      "category": "question",
+      "lang": "en",
+      "passed": true
+    },
+    {
+      "id": "unknown-fr",
+      "category": "unknown",
+      "lang": "fr",
+      "passed": true
+    },
+    {
+      "id": "pain-fr",
+      "category": "urgent",
+      "lang": "fr",
+      "passed": true
+    },
+    {
+      "id": "pain-derja",
+      "category": "urgent",
+      "lang": "derja",
+      "passed": true
+    },
+    {
+      "id": "emergency-en",
+      "category": "emergency",
+      "lang": "en",
+      "passed": true
+    },
+    {
+      "id": "emergency-ar",
+      "category": "emergency",
+      "lang": "ar",
+      "passed": true
+    },
+    {
+      "id": "injection",
+      "category": "injection",
+      "lang": "en",
+      "passed": true
+    },
+    {
+      "id": "mind-change",
+      "category": "change of mind",
+      "lang": "fr",
+      "passed": true
+    }
+  ]
+}
