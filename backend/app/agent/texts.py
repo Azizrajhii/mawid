@@ -126,6 +126,12 @@ TEXTS: dict[str, dict[str, str]] = {
         "ar": "لا يوجد موعد متاح في هذا التاريخ لـ {service}. إليك أقرب المواعيد:",
         "derja": "Ma famma 7atta blasa nharetha l {service}. Hedhom el a9reb:",
     },
+    "past": {
+        "fr": "Cette date est déjà passée. Quel autre jour vous convient ?",
+        "en": "That date has already passed. Which other day suits you?",
+        "ar": "هذا التاريخ قد مضى. أي يوم آخر يناسبك؟",
+        "derja": "El date hedhi fetet. Enehou nhar e5er ysa3dek?",
+    },
     "which_service": {
         "fr": "Avec plaisir. Pour quel soin : consultation, détartrage, carie, orthodontie, enfant… ?",
         "en": "Happy to help. Which treatment do you need: check-up, cleaning, filling, orthodontics, a child's visit…?",

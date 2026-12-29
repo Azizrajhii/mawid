@@ -7,7 +7,7 @@ import re
 
 from app.agent.compose import compose
 from app.agent.texts import say
-from app.agent.tools import clean_name
+from app.agent.tools import clean_name, phones_in
 from app.clinic import SERVICES, fold, match_practitioner, match_service
 from app.llm.base import Reply, ToolCall, Turn
 
@@ -48,7 +48,7 @@ class FakeLLM:
         if turns[-1].role == "tools":
             call, data = turns[-1].results[-1]
             return self._after(call, data, text, lang, state, context, service.id if service else None)
-        if "draft" in state and (name := self._name(context["text"])):
+        if "draft" in state and not context["dates"] and not asks_for_information(text) and (name := self._name(context["text"])):
             return self._call("book_appointment", **state["draft"], patient_name=name)
         for intent in ("cancel", "move"):
             if _has(_INTENTS[intent], text):
@@ -60,10 +60,14 @@ class FakeLLM:
         if topic := next((t for t, words in _TOPICS.items() if _has(words, text)), None):
             return self._call("get_clinic_info", topic=topic)
         if chosen := self._chosen(state, context):
+            if "appointment_id" in chosen:
+                return self._call("reschedule_appointment", appointment_id=chosen["appointment_id"], new_slot_id=chosen["id"])
             return self._call("book_appointment", slot_id=chosen["id"], service=chosen["service"])
         wanted = service.id if service else state.get("service")
         if wanted and (service or context["dates"] or context["time"] or context["part"] or _has(_INTENTS["book"], text)):
             return self._call("find_slots", service=wanted, **self._when(context), **self._who(text, wanted))
+        if phones_in(context["text"]):  # the number asked for a move or a cancellation
+            return self._call("find_my_appointments")
         return Reply(text=say("which_service" if _has(_INTENTS["book"], text) or context["dates"] else "unknown", lang))
 
     @staticmethod
@@ -100,7 +104,9 @@ class FakeLLM:
 
     @staticmethod
     def _chosen(state: dict, context: dict) -> dict | None:
-        """An offered slot named by its time, and by its day when the patient gives one."""
+        """An offered slot named by its time (and day), or 'the first one'."""
+        if state.get("offered") and _has(r"premiere?|first|awel|awla|اول|الاولى", fold(context["text"])):
+            return state["offered"][0]
         if not context["time"]:
             return None
         stamp = context["time"].replace(":", "")

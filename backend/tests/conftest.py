@@ -5,7 +5,8 @@ from collections.abc import Iterator
 from pathlib import Path
 
 # Isolated database, frozen clock and offline model, set before the app modules read their config.
-os.environ["DATABASE_URL"] = f"sqlite:///{Path(tempfile.mkdtemp(prefix='mawid-test-')).as_posix()}/test.sqlite"
+# TEST_DATABASE_URL runs the same suite on Postgres. Its tables are dropped: use an empty database.
+os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL") or f"sqlite:///{Path(tempfile.mkdtemp(prefix='mawid-test-')).as_posix()}/test.sqlite"
 os.environ["MAWID_NOW"] = "2027-01-04T09:00:00"  # a Monday
 os.environ["LLM_PROVIDER"] = "fake"
 os.environ["CRON_SECRET"] = "test-cron"

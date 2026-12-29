@@ -251,3 +251,13 @@ def test_phones_and_names():
     assert normalize_phone("20 123 456") == "+21620123456" and normalize_phone("+33 6 12 34 56 78") == "+33612345678" and normalize_phone("123") is None
     assert phones_in("mon num est 20.123.456 merci") == ["+21620123456"] and phones_in("le 12/01/2027 à 10:30") == [] and phones_in("2027-01-12") == []
     assert clean_name("Sami Ben-Ali") and clean_name("سامي بن علي") and not clean_name("<script>") and not clean_name("20123456")
+
+
+def test_offline_rules_handle_a_correction_and_a_past_date(db):
+    chat = Chat(db)
+    chat("détartrage demain")
+    chat("le premier")
+    chat("Sami Demo 20 123 456")
+    chat("Non, plutôt vendredi")                      # not a name
+    assert "vendredi 8 janvier" in chat.last["text"] and chat.last["cards"][0]["type"] == "slots"
+    assert chat("détartrage hier")["text"] == say("past", "fr")

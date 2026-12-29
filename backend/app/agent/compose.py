@@ -7,6 +7,8 @@ from app.clinic import SERVICES
 def compose(tool: str, data: dict, lang: str, service_id: str | None = None) -> str:
     if tool == "find_slots" and data.get("status") in ("ok", "none_free"):
         return _slots(data, lang)
+    if data.get("code") == "past":
+        return say("past", lang)
     if tool == "list_services":
         service = SERVICES.get(service_id or "")
         return say("price", lang, service=fmt_name(service.name, lang), price=service.price, minutes=service.minutes) if service else say("services", lang)

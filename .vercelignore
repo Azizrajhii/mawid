@@ -1,0 +1,11 @@
+.env
+.env.*
+backend/.venv
+backend/tests
+eval
+portfolio-assets
+docs
+frontend/node_modules
+frontend/dist
+*.sqlite*
+PROMPT*.md
