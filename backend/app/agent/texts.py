@@ -100,7 +100,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "fr": "{time} n'est pas libre pour {service}. Voici les horaires les plus proches :",
         "en": "{time} isn't free for {service}. Here are the closest times:",
         "ar": "الساعة {time} غير متاحة لـ {service}. إليك أقرب الأوقات:",
-        "derja": "{time} mouch fer8a l {service}. Hedhom a9reb awka:",
+        "derja": "{time} mouch fer8a l {service}. Hedhom a9reb aw9at:",
     },
     "none_closed": {
         "fr": "La clinique est fermée {day}{why}. Voici les créneaux les plus proches pour {service} :",
