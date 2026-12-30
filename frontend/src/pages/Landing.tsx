@@ -53,11 +53,8 @@ export function Landing() {
         <Features />
         <section className="wrap section" aria-labelledby="rules-title">
           <div className="grid gap-x-6 gap-y-8 lg:grid-cols-12">
-            <div className="lg:col-span-4">
-              <h2 id="rules-title" className="type-display text-3xl">Rules the AI cannot skip</h2>
-              <Link to="/how-it-works" {...prefetch('how')} className="link link-row mt-4">How it works</Link>
-            </div>
-            <div className="lg:col-span-8"><RulesTable /></div>
+            <h2 id="rules-title" className="type-display text-3xl lg:col-span-4">Rules the AI cannot skip</h2>
+            <div className="lg:col-span-8"><RulesTable /><Link to="/how-it-works" {...prefetch('how')} className="link link-row mt-4">How it works</Link></div>
           </div>
         </section>
         <Results />

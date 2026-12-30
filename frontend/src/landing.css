@@ -40,10 +40,10 @@
     .scene-item.visit { padding: 0.5rem 0.625rem; font-size: 0.875rem; }
     .scene-time { font-size: 1rem; }
     .scene-under > * { visibility: hidden; }
-    /* The card starts under the "10:00" label and ends above "11:30": axis labels are never cut in half. */
-    .scene-chat { position: absolute; z-index: 2; inset-inline-start: var(--card-left); top: calc(var(--size-hero-head) + 2 * var(--row) + 2.75rem); width: var(--size-hero-card); min-height: calc(3 * var(--row) - 3.25rem); grid-template-rows: auto auto 1fr; padding: 1.25rem; border-radius: var(--radius-surface); background: var(--color-surface); box-shadow: var(--shadow-float); }
+    /* The card starts under the "10:00" label and covers "10:30" and "11:00": axis labels are never cut in half. */
+    .scene-chat { position: absolute; z-index: 2; inset-inline-start: var(--card-left); top: calc(var(--size-hero-head) + 2 * var(--row) + 2.75rem); width: var(--size-hero-card); padding: 1.25rem; border-radius: var(--radius-surface); background: var(--color-surface); box-shadow: var(--shadow-float); }
     .scene-chat .bubble { max-width: 94%; font-size: 0.875rem; line-height: 1.4; }
-    .scene-slot { min-height: 4.25rem; }
+    .scene-slot { min-height: 4.5rem; }
     .scene-slot .type-time { font-size: 2.25rem; }
   }
   @media (min-width: 1024px) {
@@ -102,8 +102,8 @@
 
   /* Steps: one line of time through three fragments. */
   .steps { position: relative; display: grid; gap: 2.5rem; }
-  .steps > li { position: relative; display: grid; gap: 1.25rem; padding-inline-start: 3rem; }
-  .steps > li::before { content: ''; position: absolute; inset-inline-start: 0.9375rem; top: 0; bottom: -2.5rem; width: 2px; background: var(--color-text); }
+  .steps > li { position: relative; isolation: isolate; display: grid; gap: 1.25rem; padding-inline-start: 3rem; }
+  .steps > li::before { content: ''; position: absolute; inset-inline-start: 0.9375rem; top: 0; bottom: -2.5rem; z-index: -1; width: 2px; background: var(--color-text); }
   .steps > li:last-child::before { bottom: 0; }
   .step-number { position: absolute; inset-inline-start: 0; top: 0; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--radius-block); background: var(--color-text); color: var(--color-bg); font-size: 1.25rem; }
   @media (max-width: 1023px) { .step-text { order: -1; } }
