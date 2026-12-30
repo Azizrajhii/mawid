@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { ChevronRight, Flag, Wrench } from 'lucide-react'
 import '../pages.css'
 import { ExternalLink } from '../components/ExternalLink'
@@ -48,6 +49,7 @@ const replay = (id: string) => replays.find((r) => r.id === id)!
 
 export function Evaluation() {
   const { fr, en, derja, ar } = data.languages
+  const [wide] = useState(() => matchMedia('(min-width: 1024px)').matches) // the fourth conversation starts open where it fills the shorter column
   return (
     <>
       <MarketingHeader />
@@ -68,7 +70,7 @@ export function Evaluation() {
         <section className="wrap section" aria-labelledby="numbers">
           <h2 id="numbers" className="title-section">The numbers</h2>
           <dl className="numbers">
-            {ZEROS.map((n) => <div key={n.label} className="number-zero"><dt>{n.label}</dt><dd className="type-time">{n.value}</dd></div>)}
+            {ZEROS.map((n) => <div key={n.label} className="panel number-zero"><dt>{n.label}</dt><dd className="type-time">{n.value}</dd></div>)}
             {NUMBERS.map((n) => <div key={n.label} className="number-row"><dt>{n.label}{n.note && <span className="mt-1 block text-xs text-text-muted">{n.note}</span>}</dt><dd className="type-time whitespace-nowrap text-3xl">{n.value}</dd></div>)}
           </dl>
         </section>
@@ -109,9 +111,9 @@ export function Evaluation() {
           <div className="examples">
             <div className="examples-side">
               <Example replay={replay('book-derja-1')} />
-              <details className="group order-1">
-            <summary className="more-row">One more conversation: a question in Arabic<ChevronRight className="size-5 shrink-0 group-open:rotate-90" strokeWidth={1.75} aria-hidden /></summary>
-            <div className="mt-3"><Example replay={replay('hours-ar')} /></div>
+              <details open={wide} className="group order-1">
+                <summary className="more-row">One more conversation: a question in Arabic<ChevronRight className="size-5 shrink-0 group-open:rotate-90" strokeWidth={1.75} aria-hidden /></summary>
+                <div className="mt-3"><Example replay={replay('hours-ar')} /></div>
               </details>
             </div>
             <div className="examples-side">
