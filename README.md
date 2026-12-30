@@ -137,7 +137,7 @@ cd ..\backend
 
 For hot reload on the page, run `npm run dev` in `frontend/` while the server is running.
 
-**Tests:** 261 backend tests, and 59 browser runs (33 scenarios, most of them on desktop and on a phone). They use the offline rules and their own local database: no key, no network.
+**Tests:** 261 backend tests, and 60 browser runs (34 scenarios, most of them on desktop and on a phone). They use the offline rules and their own local database: no key, no network.
 
 ```powershell
 cd backend;  .venv\Scripts\python -m pytest
