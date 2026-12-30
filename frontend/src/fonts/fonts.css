@@ -1,0 +1,12 @@
+/* The full family, for any letter a visitor types. The face below is declared last, so it wins for the letters it holds
+   and is the only file most pages load. Written by scripts/subset_font.py; the ranges are the ones it prints. */
+@import '@fontsource-variable/archivo/standard.css';
+@font-face {
+  font-family: 'Archivo Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url('./archivo.woff2') format('woff2-variations');
+  unicode-range: U+20-7E, U+A0, U+AB, U+B0, U+B7, U+BB, U+C0, U+C2, U+C4, U+C6-CB, U+CE-CF, U+D4, U+D6-D7, U+D9, U+DB-DC, U+E0, U+E2, U+E4, U+E6-EB, U+EE-EF, U+F4, U+F6, U+F9, U+FB-FC, U+FF, U+152-153, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+20AC, U+2212;
+}
