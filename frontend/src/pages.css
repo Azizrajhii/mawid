@@ -94,8 +94,8 @@
     .cat-chart col:nth-child(1) { width: 15rem; }
     .cat-chart col:nth-child(3) { width: 5.5rem; }
     .cat-chart :is(td, th[scope='row']) { height: 2.5rem; }
-    .examples { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; }
+    .examples { grid-template-columns: minmax(0, 1fr) 27rem; align-items: start; } /* both columns end within 80 px of each other */
     .examples-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
   }
-  @media (min-width: 1280px) { .examples { grid-template-columns: minmax(0, 12fr) minmax(0, 7fr); } } /* so that both columns end together */
+  @media (min-width: 1280px) { .examples { grid-template-columns: minmax(0, 12fr) minmax(0, 7fr); } }
 }
