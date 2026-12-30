@@ -107,7 +107,7 @@ These scenarios were written for this project and helped improve it: the first r
 
 The `/evaluation` page shows these figures with the first run and four of the conversations.
 
-Lighthouse, mobile, local production build, default throttling, median of 3 runs: performance 99 for `/` and 94 for `/demo`, accessibility 100 for both.
+Lighthouse, mobile, local production build, median of 3 runs. Performance with the default simulated throttling: 99 for `/` and 94 for `/demo`. With throttling applied for real (`devtools` mode): 84 for both. Accessibility: 100 for both.
 
 ## Stack
 
@@ -137,7 +137,7 @@ cd ..\backend
 
 For hot reload on the page, run `npm run dev` in `frontend/` while the server is running.
 
-**Tests:** 261 backend tests, and 40 browser runs (20 scenarios, each on desktop and on a phone). They use the offline rules and their own local database: no key, no network.
+**Tests:** 261 backend tests, and 59 browser runs (33 scenarios, most of them on desktop and on a phone). They use the offline rules and their own local database: no key, no network.
 
 ```powershell
 cd backend;  .venv\Scripts\python -m pytest

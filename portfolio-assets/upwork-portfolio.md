@@ -45,7 +45,7 @@ Demo: https://mawid-nu-one.vercel.app · Code: https://github.com/Azizrajhii/maw
 AI Agent Development · Chatbot Development · Function Calling · Gemini API · WhatsApp Business API · Python · FastAPI · PostgreSQL · React · TypeScript · Tailwind CSS
 
 ## Media order
-1. `demo.mp4` or `demo.gif`: from the home page to a booking in four taps, then the clinic's dashboard (23 s)
+1. `demo.mp4` or `demo.gif`: from the home page to a booking in four taps, then the clinic's dashboard (22 s)
 2. `03-clinic-desktop-light.jpg`: the clinic's dashboard with the new booking
 3. `02-demo-booked-mobile-light.jpg`: the booked visit on a phone
 4. `04-agenda-desktop-light.jpg`: the agenda of the three practitioners
