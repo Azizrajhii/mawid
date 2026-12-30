@@ -3,10 +3,9 @@ import { useSearchParams } from 'react-router'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { announce } from '../../announce'
 import { closedOn, closedText, emptyWeek, nextOpening } from '../../calendar'
-import { CHANNEL_IDS } from '../../channels'
 import { refresh, useClinic } from '../../clinicStore'
 import { DayGrid } from '../../components/DayGrid'
-import { ChannelMark } from '../../components/Marks'
+import { Legend } from '../../components/Marks'
 import { VisitSheet } from '../../components/VisitSheet'
 import { WeekGrid } from '../../components/WeekGrid'
 import { addDays, count, dayNumber, fullDate, isDate, longDate, monday, shortDate, shortName, weekdayShort } from '../../format'
@@ -99,7 +98,7 @@ export function Agenda() {
         <p className="min-w-32 text-center font-semibold">{shortDate(days[0])} to {shortDate(days[5])}</p>
         <button type="button" className="btn-icon" aria-label="Next week" disabled={addDays(start, 7) > last} onClick={() => goDay(clamp(addDays(day, 7)))}><ChevronRight className="size-5" strokeWidth={1.75} aria-hidden /></button>
         <button type="button" className="btn btn-secondary btn-sm ms-auto lg:ms-2" onClick={() => goDay(null)}>Today</button>
-        <Legend className="max-lg:hidden lg:ms-auto" />
+        <Legend yours className="max-lg:hidden lg:ms-auto" />
       </div>
 
       {view === 'day' && (
@@ -145,17 +144,8 @@ export function Agenda() {
           </>
         )}
       </div>
-      <Legend className="mt-5 lg:hidden" />
+      <Legend yours className="mt-5 lg:hidden" />
       <VisitSheet visit={visit} practitioners={data.practitioners} onClose={sheet.close} />
     </>
-  )
-}
-
-function Legend({ className }: { className: string }) {
-  return (
-    <ul aria-label="Booking channel" className={`flex flex-wrap items-center gap-x-4 gap-y-1 text-xs ${className}`}>
-      {CHANNEL_IDS.map((id) => <li key={id} className="inline-flex"><ChannelMark channel={id} /></li>)}
-      <li className="type-dense inline-flex items-center gap-1.5"><span aria-hidden className="own size-4 rounded-[4px]" />Your booking</li>
-    </ul>
   )
 }

@@ -3,7 +3,7 @@
    Never transition outline or box-shadow: both draw focus rings. */
 
 /* ---------- colour feedback (kept in reduced motion) ---------- */
-:where(button, a, .time-cell, .feed-row > *, summary) {
+:where(button, a, .time-cell, .feed-row > *, summary, .cat-chart tr, .row-link, .week-cell) {
   transition: background-color var(--dur-fast) linear, color var(--dur-fast) linear;
 }
 .time-cell[data-picked] { transition: none; } /* the tap is answered at once */
@@ -15,14 +15,43 @@
   background: var(--color-primary-soft);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  /* ---------- the one orchestrated moment: hero scene on / ---------- */
-  .scene { --land-x: 0px; --land-y: calc(var(--move) * -3); } /* phone: from the time cells above */
-  @media (min-width: 768px) { .scene { --land-x: 0px; --land-y: 2rem; } } /* from the slot card below it */
-  .scene[data-play] .scene-msg { animation: m-rise var(--dur) var(--ease-out) var(--moment-msg) both; }
-  .scene[data-play] .scene-slot-on { animation: m-fade var(--dur-fast) linear var(--moment-pick) both; }
-  .scene[data-play] .scene-block { animation: m-land-far var(--dur-land) var(--ease-out) var(--moment-land) both; }
+/* ---------- hero flight helpers (flyHero). Both are invisible unless it is running. ---------- */
+.app-window { position: relative; }
+.app-window .scene-fly { position: absolute; z-index: 5; visibility: hidden; pointer-events: none; }
+.app-window .visit.scene-target { background: none; box-shadow: none; outline: 2px dashed var(--color-own-edge); outline-offset: -2px; opacity: 0; pointer-events: none; }
 
+/* ---------- hover and press: one step of fill, then the next (07 section 1) ---------- */
+.btn-secondary:active:not(:disabled) { background: var(--color-border); box-shadow: inset 0 0 0 1px var(--color-border-strong); }
+.btn-danger:hover:not(:disabled) { background: color-mix(in srgb, var(--color-danger) 90%, var(--color-text)); box-shadow: none; }
+.btn-danger:active:not(:disabled) { background: color-mix(in srgb, var(--color-danger) 80%, var(--color-text)); box-shadow: none; }
+button.time-cell:not([data-picked]):hover:not(:disabled) { background: color-mix(in srgb, var(--color-primary-soft) 90%, var(--color-primary)); }
+button.time-cell:not([data-picked]):active:not(:disabled) { background: color-mix(in srgb, var(--color-primary-soft) 82%, var(--color-primary)); }
+.segmented > button:not([aria-pressed='true']):active, .day-chip:not([aria-pressed='true']):not(:disabled):active { background: var(--color-border); }
+.week-cell:hover, summary:hover { background-color: var(--color-raised); }
+.row-link:active, .week-cell:active, summary:active { background-color: color-mix(in srgb, var(--color-raised) 50%, var(--color-border)); }
+.tab:hover { color: var(--color-text); }
+.tab:not([aria-current='page']):active .tab-icon { background: var(--color-border); }
+.clinic-side :is(.side-link:not([aria-current='page']), .btn-icon):hover { background: var(--color-band-surface); }
+.clinic-side :is(.side-link:not([aria-current='page']), .btn-icon):active { background: var(--color-band-edge); }
+/* solid blocks: a ring in their own text colour, so contrast never drops under the words */
+button.visit:hover { box-shadow: inset 0 0 0 2px currentColor; }
+button.visit:active { box-shadow: inset 0 0 0 3px currentColor; }
+
+/* evaluation dots: button.dot is the target, its child span is the disc */
+.dots button.dot:hover > span { box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-border-strong); }
+.dots button.dot:active > span { box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 5px var(--color-border-strong); }
+.dots button.dot[data-selected] > span { box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 5px var(--color-text); }
+.cat-chart tr:has(> th[scope='row']):hover { background: var(--color-raised); }
+
+/* ---------- focus colour by field. The 3px ring itself is components.css; do not repeat it here (unlayered would undo h1/row exceptions). ---------- */
+[data-field='band'] :focus-visible, .clinic-side :focus-visible { outline-color: var(--color-focus-band); }
+[data-field='brand'] :focus-visible { outline-color: var(--color-focus-on-primary); }
+[data-field] [data-field='surface'] :focus-visible { outline-color: var(--color-focus); }
+.own :focus-visible { outline-color: var(--color-focus-on-own); }
+/* on a solid block an inner ring disappears: draw it outside, above the neighbours */
+button.visit:focus-visible, button.visit[data-mine]:focus-visible { z-index: 20; outline: 3px solid var(--color-focus); outline-offset: 2px; box-shadow: none; }
+
+@media (prefers-reduced-motion: no-preference) {
   /* ---------- arrivals ---------- */
   .visit[data-arrived] { animation: m-land var(--dur-land) var(--ease-out) both; }
   .feed-row[data-arrived='new'] > * { animation: m-drop var(--dur) var(--ease-out) both; }
@@ -35,6 +64,15 @@
   .typing > :nth-child(2) { animation-delay: 0.2s; }
   .typing > :nth-child(3) { animation-delay: 0.4s; }
   .spinner { animation: m-spin 0.9s linear infinite; }
+
+  /* /demo on top of the rules above. The booking comes down from the step card: the hero's gesture, shorter. */
+  .stage .visit[data-arrived] { animation: m-arrive var(--dur-land) var(--ease-out) both; }
+  .stage [data-testid='my-visit'] > .visit[data-arrived] + span { animation: m-fade var(--dur-fast) linear var(--dur) both; }
+  /* the day panel changes size once, at once; only its content settles. Opacity only: its box never moves. */
+  @media (min-width: 1024px) { .stage[data-moved] > .stage-strip { animation: m-settle var(--dur) var(--ease-out) both; } }
+
+  /* ---------- press ---------- */
+  .btn:active:not(:disabled) { translate: 0 1px; }
 
   /* ---------- clinic ---------- */
   .your-booking:not([data-state='loading']) > * { animation: m-fade var(--dur-fast) linear both; }
@@ -75,7 +113,8 @@
 @keyframes m-appear { from { opacity: 0.4; transform: translateY(var(--move)); } }
 @keyframes m-drop { from { opacity: 0; transform: translateY(calc(var(--move) * -1)); } }
 @keyframes m-land { from { opacity: 0; transform: translateY(calc(var(--move) * -1)) scale(1.04); } }
-@keyframes m-land-far { from { opacity: 0; transform: translate(var(--land-x), var(--land-y)) scale(1.06); } }
+@keyframes m-arrive { from { opacity: 0; transform: translateY(calc(var(--move) * -2)) scale(1.06); } }
+@keyframes m-settle { from { opacity: 0.4; } }
 @keyframes m-tint { 0%, 50% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes m-dot { 0%, 60%, 100% { opacity: 0.35; } 30% { opacity: 1; } }
 @keyframes m-spin { to { transform: rotate(1turn); } }

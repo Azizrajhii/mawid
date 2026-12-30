@@ -31,6 +31,9 @@
   .btn-secondary { background: var(--color-surface); color: var(--color-text); box-shadow: inset 0 0 0 1px var(--color-border-strong); }
   .btn-secondary:hover:not(:disabled) { background: var(--color-raised); }
   .btn-secondary:active:not(:disabled) { box-shadow: inset 0 0 0 2px var(--color-border-strong); }
+  .btn-band { background: var(--color-band-accent); color: var(--color-on-band-accent); }
+  .btn-band:hover { background: var(--color-band-accent-hover); }
+  .btn-band:active { background: var(--color-band-lit); }
   .btn-ghost { color: var(--color-text); }
   .btn-ghost:hover:not(:disabled) { background: var(--color-raised); }
   .btn-ghost:active:not(:disabled) { background: var(--color-border); }
@@ -78,22 +81,46 @@
   .time-cell[data-picked], button.time-cell[data-picked]:disabled { background: var(--color-own); color: var(--color-on-own); box-shadow: inset 0 0 0 2px var(--color-own-edge); }
   .time-cell .mark { position: absolute; inset-inline-end: 0.5rem; top: 0.5rem; }
 
-  .visit { --fill: var(--color-desk-fill); --edge: var(--color-desk-edge); --ink: var(--color-desk-ink); display: block; min-width: 4px; overflow: hidden; border-radius: var(--radius-block); border-inline-start: 3px solid var(--edge); background: var(--fill); color: var(--ink); text-align: start; }
-  [data-channel='web'] { --fill: var(--color-web-fill); --edge: var(--color-web-edge); --ink: var(--color-web-ink); }
-  [data-channel='whatsapp'] { --fill: var(--color-wa-fill); --edge: var(--color-wa-edge); --ink: var(--color-wa-ink); }
-  [data-channel='desk'] { --fill: var(--color-desk-fill); --edge: var(--color-desk-edge); --ink: var(--color-desk-ink); }
-  .visit[data-mine] { min-width: 8px; border-inline-start: 0; background: var(--color-own); color: var(--color-on-own); box-shadow: inset 0 0 0 2px var(--color-own-edge); }
-  button.visit:hover { box-shadow: inset 0 0 0 1px var(--edge); }
-  button.visit:active { box-shadow: inset 0 0 0 2px var(--edge); }
-  button.visit[data-mine]:hover { box-shadow: inset 0 0 0 2px var(--color-on-own); }
-  button.visit[data-mine]:active { box-shadow: inset 0 0 0 3px var(--color-on-own); }
-  button.visit:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--color-focus); }
-  button.visit[data-mine]:focus-visible { box-shadow: inset 0 0 0 3px var(--color-focus-on-own); }
+  /* A solid block of time. Its label shrinks with the block (container query), never the other way round. */
+  [data-channel='web'] { --fill: var(--color-web-fill); --on: var(--color-web-on); --on-2: var(--color-web-on-2); }
+  [data-channel='whatsapp'] { --fill: var(--color-wa-fill); --on: var(--color-wa-on); --on-2: var(--color-wa-on-2); }
+  [data-channel='desk'] { --fill: var(--color-desk-fill); --on: var(--color-desk-on); --on-2: var(--color-desk-on-2); }
+  .visit { display: block; container-type: size; min-width: 3px; overflow: hidden; border-radius: var(--radius-block); background: var(--fill); color: var(--on); text-align: start; }
+  .visit[data-mine] { --on-2: var(--color-on-own); min-width: 8px; background: var(--color-own); color: var(--color-on-own); box-shadow: inset 0 0 0 2px var(--color-own-edge); }
+
+  .visit-label { display: none; font-family: var(--font-dense); font-stretch: var(--wdth-dense); font-size: 0.75rem; line-height: 1rem; white-space: nowrap; }
+  .visit-label > * { display: none; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .visit-time { align-items: center; justify-content: space-between; gap: 0.25rem; }
+  .visit-time b { font-family: var(--font-time); font-stretch: var(--wdth-time); font-size: 0.875rem; font-weight: 750; }
+  .visit-time svg { width: 1rem; height: 1rem; flex: none; }
+  .visit-service { color: var(--on-2); font-weight: 600; }
+  .visit-name { color: var(--on-2); }
+  .visit-service > .full { display: none; }
+  @container (min-width: 32px) { .visit-label { display: block; padding: 0.25rem; } .visit-time { display: flex; } }
+  @container (max-width: 49px) { .visit-label { padding-inline: 0; text-align: center; } .visit-time { flex-direction: column; gap: 0.125rem; } }
+  @container (max-width: 49px) and (max-height: 42px) { .visit-time svg { display: none; } }
+  @container (min-width: 50px) { .visit-service { display: block; } }
+  @container (min-width: 50px) and (max-width: 71px) {
+    .visit-label { display: flex; flex-direction: column; align-items: flex-start; padding: 0.1875rem; }
+    .visit-time { display: contents; }
+    .visit-service { order: 1; font-stretch: 65%; }
+    .visit-time svg { order: 2; width: 0.875rem; height: 0.875rem; }
+  }
+  @container (min-width: 50px) and (max-width: 71px) and (max-height: 51px) { .visit-time svg { display: none; } }
+  @container (min-width: 50px) and (max-height: 35px) { .visit-service { display: none; } }
+  @container (min-width: 72px) and (min-height: 56px) { .visit-name { display: block; } }
+  @container (min-width: 150px) { .visit-service > .full { display: inline; } .visit-service > .short { display: none; } }
+
+  /* The channel in lists and legends: the block's own colour, and its name. */
+  .chip { display: inline-flex; align-items: center; gap: 0.375rem; font-family: var(--font-dense); font-stretch: var(--wdth-dense); font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+  .chip-icon { display: grid; place-items: center; flex: none; width: var(--size-chip-channel); height: var(--size-chip-channel); border-radius: var(--radius-block); background: var(--fill, var(--color-own)); color: var(--on); }
 
   .off-hours { background: repeating-linear-gradient(135deg, var(--color-off) 0 6px, var(--color-off-stripe) 6px 10px); }
-  .visit-label { display: none; } /* only the tall start screen of /demo has room for it */
-  .strip { --lane: 3.75rem; --bar: calc(var(--lane) - 2rem); }
+  /* Horizontal timetables. Bar = lane - 28: 6 above, 16 for the name under the own block, 6 below. */
+  .strip { --name: 2.75rem; --lane: var(--size-lane); }
+  .strip-name { display: flex; align-items: center; width: var(--name); flex: none; }
   .lane { position: relative; container-type: inline-size; }
+  @media (min-width: 1024px) { .strip { --name: var(--size-name-col); } }
 
   /* ---- chat ---- */
   .bubble { max-width: 88%; padding: 0.625rem 0.875rem; border-radius: var(--radius-surface); white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -102,15 +129,31 @@
   .kind-ar:lang(ar), .kind-ar :lang(ar) { font-family: var(--font-arabic); font-stretch: 100%; line-height: 1.8; }
 
   /* ---- surfaces ---- */
-  .panel { border-radius: var(--radius-surface); background: var(--color-surface); }
-  .sheet { position: fixed; inset: auto 0 0; margin: 0; width: 100%; max-width: none; max-height: 85dvh; overflow-y: auto; overscroll-behavior: contain; border-radius: var(--radius-surface) var(--radius-surface) 0 0; background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-float); }
+  .panel { min-width: 0; padding: 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius-surface); background: var(--color-surface); }
+  @media (min-width: 768px) { .panel { padding: var(--space-panel); } }
+  .framed { border: 1px solid var(--color-border); border-radius: var(--radius-window); background: var(--color-floating); color: var(--color-text); box-shadow: var(--shadow-float); }
+  .title-app { display: flex; align-items: center; gap: 0.5rem; font-size: 1.25rem; font-weight: 750; line-height: 1.25; }
+  .title-app > svg { width: 1.25rem; height: 1.25rem; flex: none; }
+  .title-section { font-family: var(--font-display); font-stretch: var(--wdth-display); font-size: var(--step-5); font-weight: 750; line-height: 1.05; max-width: 20ch; }
+  .sheet { position: fixed; inset: auto 0 0; margin: 0; width: 100%; max-width: none; max-height: 85dvh; overflow-y: auto; overscroll-behavior: contain; border-radius: var(--radius-surface) var(--radius-surface) 0 0; background: var(--color-floating); color: var(--color-text); box-shadow: var(--shadow-float); }
   @media (min-width: 768px) { .sheet { inset: 0 0 0 auto; width: var(--size-sheet); height: 100dvh; max-height: none; border-radius: var(--radius-surface) 0 0 var(--radius-surface); } }
+
+  /* ---- evaluation: one colour per group of tests, never a channel or a pass mark ---- */
+  [data-family='book'] { --family: var(--color-fam-book); --on-family: var(--color-fam-book-on); }
+  [data-family='change'] { --family: var(--color-fam-change); --on-family: var(--color-fam-change-on); }
+  [data-family='date'] { --family: var(--color-fam-date); --on-family: var(--color-fam-date-on); }
+  [data-family='question'] { --family: var(--color-fam-question); --on-family: var(--color-fam-question-on); }
+  [data-family='safety'] { --family: var(--color-fam-safety); --on-family: var(--color-fam-safety-on); }
+  .family-legend { display: flex; flex-wrap: wrap; gap: 0.375rem 1.25rem; font-size: 0.875rem; line-height: 1.4; }
+  .family-legend > li { display: flex; align-items: center; gap: 0.5rem; }
+  .family-legend b { font-weight: 600; }
+  .family-swatch { width: 0.75rem; height: 0.75rem; flex: none; border-radius: var(--radius-full); background: var(--family); }
 
   /* ---- tables ---- */
   .table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: start; }
   .table th { padding: 0.5rem 0.75rem; background: var(--color-raised); color: var(--color-text-muted); font-family: var(--font-dense); font-stretch: var(--wdth-dense); font-size: 0.75rem; font-weight: 600; text-align: start; }
-  .table td { padding: 0.5rem 0.75rem; border-top: 1px solid var(--color-border); vertical-align: middle; overflow-wrap: break-word; }
-  .table tbody th { border-top: 1px solid var(--color-border); }
+  .table td { padding: 0.5rem 0.75rem; border-top: 1px solid var(--color-border-subtle); vertical-align: middle; overflow-wrap: break-word; }
+  .table tbody th { border-top: 1px solid var(--color-border-subtle); }
   .table .num { text-align: end; }
   @media (max-width: 767px) { .table th, .table td { padding-inline: 0.5rem; } .table :is(th, td):first-child { padding-inline-start: 0; } .table th:first-child { padding-inline-start: 0.5rem; } }
 
@@ -118,6 +161,7 @@
   .wrap { width: 100%; max-width: 80rem; margin-inline: auto; padding-inline: 1rem; }
   @media (min-width: 768px) { .wrap { padding-inline: 2rem; } }
   @media (min-width: 1440px) { .wrap { max-width: 88rem; padding-inline: 4rem; } }
+  [data-field='brand'] { --color-focus-on-primary: var(--color-focus-band); } /* the brand field is the same deep cobalt in both themes */
   .section { padding-block: var(--space-section); }
 }
 @media (prefers-reduced-motion: reduce) {

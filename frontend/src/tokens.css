@@ -25,16 +25,16 @@
   --neutral-900: #2B3142;
   --neutral-950: #1C202D;
 
-  --color-bg: #F4F6F9;
+  --color-bg: #EDF0F8;
   --color-surface: #FFFFFF;
-  --color-raised: #E9EDF4;
-  --color-border: #D5DBE6;
+  --color-raised: #E4E9F5;
+  --color-border: #CFD6E8;
   --color-text: #0F1730;
-  --color-text-muted: #4B556E;
+  --color-text-muted: #47516C;
   --color-primary: #1A47D6;
   --color-accent: #1A47D6;
   --color-brand: #1A47D6;
-  --color-border-strong: #687187;
+  --color-border-strong: #646C86;
   --color-on-primary: #FFFFFF;
   --color-on-accent: #FFFFFF;
   --color-link: #1A47D6;
@@ -46,44 +46,80 @@
   --color-focus: #0F1730;
   --color-primary-hover: #1539B0;
   --color-primary-press: #102C8A;
-  --color-primary-soft: #E3EAFD;
+  --color-primary-soft: #DFE7FF;
   --color-on-primary-soft: #12318F;
   --color-own: #FFC400;
   --color-on-own: #0F1730;
   --color-own-edge: #8F6200;
   --color-own-ink: #7A5200;
   --color-focus-on-own: #0F1730;
-  --color-web-fill: #F8E3F0;
-  --color-web-ink: #7A1B57;
-  --color-web-edge: #8C1C63;
-  --color-wa-fill: #EBF0CB;
-  --color-wa-ink: #45520A;
-  --color-wa-edge: #66770F;
-  --color-desk-fill: #E3E6ED;
-  --color-desk-ink: #2E374D;
-  --color-desk-edge: #767F93;
+  --color-web-fill: #AD3B78;
+  --color-web-ink: #86215A;
+  --color-wa-fill: #5BBFB5;
+  --color-wa-ink: #0A5750;
+  --color-desk-fill: #343E5E;
+  --color-desk-ink: #2F3957;
   --color-on-danger: #FFFFFF;
   --color-danger-soft: #FCE8E6;
   --color-danger-ink: #8C1D17;
   --color-demo-fill: #0F1730;
   --color-demo-ink: #FFFFFF;
   --color-demo-edge: #0F1730;
-  --color-success-soft: #DFF3EA;
+  --color-success-soft: #DAF2E7;
   --color-success-ink: #095C40;
-  --color-off: #ECEFF4;
-  --color-off-stripe: #D8DDE7;
+  --color-off: #EEF0F7;
+  --color-off-stripe: #E0E4EF;
   --color-focus-on-primary: #FFFFFF;
   --color-focus-band: #FFFFFF;
-  --color-band: #101B45;
-  --color-band-surface: #1A275A;
-  --color-band-text: #F4F6FF;
-  --color-band-muted: #B4BEDF;
-  --color-band-accent: #9DB6FF;
+  --color-band: #0F2785;
+  --color-band-surface: #1A3599;
+  --color-band-text: #F5F7FF;
+  --color-band-muted: #C2CCF4;
+  --color-band-accent: #ABC1FF;
   --color-on-band-accent: #0A1440;
-  --color-band-edge: #7382BC;
+  --color-band-edge: #8098E0;
   --color-band-lit: #FFFFFF;
   --color-band-lit-text: #0F1730;
-  --color-band-lit-muted: #4B556E;
+  --color-band-lit-muted: #47516C;
+  --color-floating: #FFFFFF;
+  --color-border-subtle: #E0E5F1;
+  --color-web-hover: #96306A;
+  --color-web-soft: #F9E1EE;
+  --color-wa-hover: #4AB1A7;
+  --color-wa-soft: #D3EFEB;
+  --color-desk-hover: #262F4B;
+  --color-desk-soft: #DDE1EE;
+  --color-band-border: #2D48AE;
+  --color-band-accent-hover: #C8D7FF;
+  --color-shadow-near: #1323601F;
+  --color-shadow-far: #13236038;
+  --color-web-on: #FFFFFF;
+  --color-web-on-2: #FCE4F1;
+  --color-wa-on: #06302D;
+  --color-wa-on-2: #0A3934;
+  --color-desk-on: #FFFFFF;
+  --color-desk-on-2: #CDD5EE;
+  --color-band-press: #2641AC;
+  --color-fam-book: #3D13A6;
+  --color-fam-book-on: #FFFFFF;
+  --color-fam-book-deep: #B7BEFF;
+  --color-fam-book-deep-on: #0E1220;
+  --color-fam-change: #A35FD6;
+  --color-fam-change-on: #FFFFFF;
+  --color-fam-change-deep: #A873E6;
+  --color-fam-change-deep-on: #0E1220;
+  --color-fam-date: #00629D;
+  --color-fam-date-on: #FFFFFF;
+  --color-fam-date-deep: #00AA8E;
+  --color-fam-date-deep-on: #0E1220;
+  --color-fam-question: #573000;
+  --color-fam-question-on: #FFFFFF;
+  --color-fam-question-deep: #FFEBD6;
+  --color-fam-question-deep-on: #0E1220;
+  --color-fam-safety: #C45800;
+  --color-fam-safety-on: #FFFFFF;
+  --color-fam-safety-deep: #E9711C;
+  --color-fam-safety-deep-on: #0E1220;
 }
 /* === end palette === */
 
@@ -91,65 +127,101 @@
 /* Owned by palette-designer; palette.mjs does not rewrite this block. */
 :root.dark {
   color-scheme: dark;
-  --color-bg: #0E1220;
-  --color-surface: #171C2E;
-  --color-raised: #222940;
-  --color-border: #333B55;
-  --color-border-strong: #7F89A8;
-  --color-text: #EEF1F8;
-  --color-text-muted: #AAB3CA;
-  --color-primary: #86A8FF;
-  --color-primary-hover: #A6BEFF;
-  --color-primary-press: #7096F7;
+  --color-bg: #0A0F20;
+  --color-surface: #141B34;
+  --color-raised: #1F2849;
+  --color-border: #323D68;
+  --color-border-strong: #8792BA;
+  --color-text: #EEF1FA;
+  --color-text-muted: #B3BCD8;
+  --color-primary: #8FAEFF;
+  --color-primary-hover: #ADC3FF;
+  --color-primary-press: #779BFA;
   --color-on-primary: #0A1440;
-  --color-primary-soft: #1D2A55;
-  --color-on-primary-soft: #C9D7FF;
+  --color-primary-soft: #213171;
+  --color-on-primary-soft: #D3DEFF;
   --color-own: #FFC400;
   --color-on-own: #0E1220;
   --color-own-edge: #FFC400;
   --color-own-ink: #FFCF33;
   --color-focus-on-own: #0E1220;
-  --color-web-fill: #3A1C31;
-  --color-web-ink: #F6BFE0;
-  --color-web-edge: #F290C8;
-  --color-wa-fill: #2B3111;
-  --color-wa-ink: #DCE894;
-  --color-wa-edge: #99AD36;
-  --color-desk-fill: #2A3042;
-  --color-desk-ink: #D5DBEA;
-  --color-desk-edge: #7A849F;
+  --color-web-fill: #CC6499;
+  --color-web-ink: #F7BEDC;
+  --color-wa-fill: #5ABDB3;
+  --color-wa-ink: #A3E6DE;
+  --color-desk-fill: #546190;
+  --color-desk-ink: #CFD8F5;
   --color-danger: #FF8A80;
   --color-on-danger: #33070A;
-  --color-danger-soft: #40191A;
-  --color-danger-ink: #FFC2BC;
-  --color-demo-fill: #EEF1F8;
-  --color-demo-ink: #0E1220;
-  --color-demo-edge: #EEF1F8;
+  --color-danger-soft: #48202C;
+  --color-danger-ink: #FFC7C2;
+  --color-demo-fill: #27325A;
+  --color-demo-ink: #EEF1FA;
+  --color-demo-edge: #46548C;
   --color-success: #5CD6A4;
-  --color-success-soft: #10342A;
-  --color-success-ink: #A5EBCB;
-  --color-off: #131829;
-  --color-off-stripe: #252C42;
+  --color-success-soft: #103A3A;
+  --color-success-ink: #A9EDCE;
+  --color-off: #10162C;
+  --color-off-stripe: #1A2241;
   --color-focus: #FFFFFF;
   --color-focus-on-primary: #0A1440;
   --color-focus-band: #FFFFFF;
-  --color-band: #18265F;
-  --color-band-surface: #22316F;
-  --color-band-text: #F4F6FF;
-  --color-band-muted: #BAC4E6;
-  --color-band-accent: #9DB6FF;
+  --color-band: #152A75;
+  --color-band-surface: #1F378A;
+  --color-band-text: #F5F7FF;
+  --color-band-muted: #C0CAF0;
+  --color-band-accent: #ABC1FF;
   --color-on-band-accent: #0A1440;
-  --color-band-edge: #7E8DC8;
+  --color-band-edge: #8499DC;
   --color-band-lit: #E8EDFF;
   --color-band-lit-text: #0F1730;
   --color-band-lit-muted: #465070;
-  --color-accent: #86A8FF;
+  --color-accent: #8FAEFF;
   --color-on-accent: #0A1440;
-  --color-link: #86A8FF;
-  --color-info: #86A8FF;
+  --color-link: #8FAEFF;
+  --color-info: #8FAEFF;
   --color-warning: #FFD866;
   --color-brand: #1A47D6;
   --color-on-brand: #FFFFFF;
+  --color-floating: #27325A;
+  --color-border-subtle: #242D50;
+  --color-web-hover: #D979A9;
+  --color-web-soft: #3D1F45;
+  --color-wa-hover: #6FC9C0;
+  --color-wa-soft: #12394A;
+  --color-desk-hover: #5B6897;
+  --color-desk-soft: #2A355C;
+  --color-band-border: #314A9F;
+  --color-band-accent-hover: #C8D7FF;
+  --color-shadow-near: #00000073;
+  --color-shadow-far: #0000009E;
+  --color-web-on: #21051A;
+  --color-web-on-2: #340A29;
+  --color-wa-on: #042421;
+  --color-wa-on-2: #08322E;
+  --color-desk-on: #FFFFFF;
+  --color-desk-on-2: #EEF1FD;
+  --color-band-press: #2A439D;
+  --color-fam-book: #B7BEFF;
+  --color-fam-book-on: #0E1220;
+  --color-fam-book-deep: #B7BEFF;
+  --color-fam-book-deep-on: #0E1220;
+  --color-fam-change: #A873E6;
+  --color-fam-change-on: #0E1220;
+  --color-fam-change-deep: #A873E6;
+  --color-fam-change-deep-on: #0E1220;
+  --color-fam-date: #00AA8E;
+  --color-fam-date-on: #0E1220;
+  --color-fam-date-deep: #00AA8E;
+  --color-fam-date-deep-on: #0E1220;
+  --color-fam-question: #FFEBD6;
+  --color-fam-question-on: #0E1220;
+  --color-fam-question-deep: #FFEBD6;
+  --color-fam-question-deep-on: #0E1220;
+  --color-fam-safety: #E9711C;
+  --color-fam-safety-on: #0E1220;
+  --color-fam-safety-deep: #E9711C;
+  --color-fam-safety-deep-on: #0E1220;
 }
 /* === end palette dark === */
 
@@ -193,16 +265,21 @@
 
   --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem; --space-6: 1.5rem;
   --space-8: 2rem; --space-12: 3rem; --space-16: 4rem; --space-24: 6rem; --space-32: 8rem;
-  --space-section: clamp(4rem, 2.667rem + 5.926vw, 8rem);
+  --space-section: clamp(3.5rem, 2.25rem + 5vw, 6rem); /* max 96 */
   --space-page: 1rem; /* side padding */
+  --space-panel: 1rem;  /* inside a level 1 panel; 0.75rem on phones */
+  --space-card: 1.25rem; /* inside the /demo step card and example cards */
 
   --radius-block: 6px;    /* a piece of time: visit block, time cell, day chip */
   --radius-control: 8px;  /* a thing you operate: button, input, select, chip, nav item */
   --radius-surface: 16px; /* a thing that holds things: card, dock, sheet, bubble, notice */
+  --radius-window: 20px;  /* the hero app window and the evaluation dot panel */
   --radius-full: 999px;   /* count badge and dots only */
 
-  --shadow-lift: 0 -1px 2px rgb(16 27 69 / 0.08), 0 -8px 24px -8px rgb(16 27 69 / 0.12);
-  --shadow-float: 0 2px 6px rgb(16 27 69 / 0.1), 0 24px 56px -12px rgb(16 27 69 / 0.26);
+  /* Colours come from the palette blocks, so dark mode needs no override here. */
+  --shadow-card: 0 1px 2px var(--color-shadow-near), 0 8px 24px -12px var(--color-shadow-far);  /* /demo step card, example cards */
+  --shadow-lift: 0 -1px 2px var(--color-shadow-near), 0 -8px 24px -8px var(--color-shadow-near); /* phone dock */
+  --shadow-float: 0 2px 6px var(--color-shadow-near), 0 24px 56px -12px var(--color-shadow-far); /* window, dot panel, sheet, menu */
 
   --size-touch: 2.75rem;
   --size-control-sm: 2.75rem;
@@ -222,15 +299,35 @@
   --size-half-hour: 3.5rem;  /* DayGrid, 30 min */
   --size-axis-col: 3.5rem;   /* 4.5rem from 1024 */
   --size-measure: 65ch;
-  --size-hero-head: 3.5rem;  /* hero board column head; the --size-hero-* below apply from 768 */
+  /* polish round */
+  --size-icon-lg: 1.5rem;
+  --stroke-icon: 1.75;
+  --size-window-bar: 1.75rem;      /* between the panes on phones; 2.75rem (title bar) from 768 */
+  --size-hero-time: 1.75rem;       /* picked slot AND landed block: same size, line height and padding */
+  --pad-hero-time: 0.5rem 0.625rem;
+  --size-hero-h1: var(--step-6);
+  --size-hero-row: 3rem;           /* one half hour */
+  --size-hero-head: 3rem;
+  --size-hero-axis: 3.5rem;
+  --size-hero-chat: 16.5rem;       /* chat pane width */
+  --size-hero-overlap: 3rem;       /* window over the after-hours band */
+  --size-crop: 14.5rem;            /* step crops, 232 */
+  --size-step-card: 18rem;         /* /demo from 1024, 288 */
+  --size-name-col: 4.5rem;         /* lane name column from 1024 */
+  --size-lane: 3rem;               /* /clinic timeline; 5.25rem from 1024 */
+  --size-lane-bar: 2.25rem;        /* 3.5rem from 1024 */
+  --size-kpi: 9.5rem;              /* 152; 10rem on phones */
+  --size-minibars: 3rem;
+  --size-chip-channel: 1.5rem;
+  --size-dot-cell: 2.75rem;        /* target; 3rem from 1024 */
+  --size-dot: 1.875rem;            /* mark; 2rem from 1024 */
+  --size-flow-icon: 3rem;
+  --size-figure-zero: 4rem;        /* the two zeros on /evaluation; 6rem from 1024 */
 }
-@media (min-width: 768px) { :root { --space-page: 1.5rem; --size-header: 4rem; } }
-@media (min-width: 1024px) { :root { --size-slot-cell: 5.5rem; --size-axis-col: 4.5rem; } }
-@media (min-width: 1280px) { :root { --space-page: 2rem; } }
-@media (min-width: 768px) { :root { --size-hero-h1: 3.5rem; --size-hero-row: clamp(5rem, calc((100svh - 31rem) / 6), 8rem); --size-hero-card: 17rem; } }
-@media (min-width: 1024px) { :root { --size-hero-h1: 3.25rem; --size-hero-row: clamp(5rem, calc((100svh - 8.25rem) / 6), 8rem); --size-hero-card: 17.5rem; --size-hero-overlap: 4rem; } }
-@media (min-width: 1280px) { :root { --size-hero-h1: 4.25rem; --size-hero-card: 20rem; --size-hero-overlap: 6rem; } }
-@media (min-width: 1440px) { :root { --size-hero-h1: 4.75rem; --size-hero-overlap: 9rem; } }
+@media (min-width: 768px) { :root { --space-page: 1.5rem; --size-header: 4rem; --size-window-bar: 2.75rem; --size-hero-h1: 3.5rem; --size-hero-row: 4.5rem; --size-hero-overlap: 5rem; } }
+@media (min-width: 1024px) { :root { --size-slot-cell: 5.5rem; --size-axis-col: 4.5rem; --size-hero-h1: 3.25rem; --size-hero-row: clamp(4rem, calc((100svh - 29rem) / 4), 4.875rem); --size-hero-chat: 18.75rem; --size-hero-overlap: 4rem; --size-lane: 5.25rem; --size-lane-bar: 3.5rem; --size-dot-cell: 3rem; --size-dot: 2rem; --size-figure-zero: 6rem; } }
+@media (min-width: 1280px) { :root { --size-dot-cell: 3.5rem; --size-dot: 2.75rem; --space-page: 2rem; --size-hero-h1: 4rem; --size-hero-row: clamp(4.25rem, calc((100svh - 25.75rem) / 6), 4.875rem); --size-hero-axis: 4rem; --size-hero-chat: 22.5rem; --size-hero-overlap: 4.75rem; } }
+@media (min-width: 1440px) { :root { --size-hero-h1: 4.75rem; --size-hero-axis: 4.5rem; --size-hero-chat: 25rem; --size-hero-overlap: 6rem; } }
 
 /* compact fixed scale for /demo and /clinic/*: put data-kind="app" on the route's root element */
 [data-kind='app'] {
@@ -246,10 +343,6 @@
   --step-figure: 4rem;  /* 64 */
 }
 
-:root.dark {
-  --shadow-lift: 0 -1px 2px rgb(0 0 0 / 0.4), 0 -8px 24px -8px rgb(0 0 0 / 0.5);
-  --shadow-float: 0 2px 6px rgb(0 0 0 / 0.45), 0 24px 56px -12px rgb(0 0 0 / 0.6);
-}
 /* === end design system === */
 
 /* === motion === */
@@ -262,9 +355,6 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* arriving */
   --ease-in: cubic-bezier(0.4, 0, 1, 1);     /* leaving */
   --move: 0.5rem;      /* travel of everything that is not a sheet */
-  /* hero moment, ends at 1150ms */
-  --moment-msg: 100ms;
-  --moment-pick: 500ms;
-  --moment-land: 750ms;
+  /* the hero moment (about 1.4s) is timed in motion.js, HERO */
 }
 /* === end motion === */
