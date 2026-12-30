@@ -33,8 +33,9 @@
 
     .step-card { position: relative; display: flex; flex: none; flex-direction: column; gap: 1rem; padding: var(--space-card); border: 1px solid var(--color-border); border-radius: var(--radius-window); background: var(--color-surface); box-shadow: var(--shadow-card); }
     .stage[data-layout='working'] > .step-card { min-height: var(--size-step-card); }
-    .step-card > .panel-step:first-child { display: flex; flex: 1; flex-direction: column; justify-content: space-between; gap: 0.75rem; }
-    .step-rows { display: flex; flex: 1; flex-direction: column; justify-content: space-between; gap: 0.375rem; }
+    .step-card > .panel-step:first-child { display: flex; flex: 1; flex-direction: column; justify-content: space-between; gap: 0.375rem; }
+    .step-rows { display: flex; flex: 1; flex-direction: column; justify-content: space-between; gap: 0.25rem; }
+    .stage .step-rows :lang(ar) { line-height: 1.4; } /* one or two lines each: Arabic keeps the card at the same height */
     .panel-step[data-step='quick'], .panel-step[data-step='start'], .step-card > .panel-step[data-step='emergency'] { justify-content: center; }
     .stage[data-empty] > .step-card { border-color: transparent; background: var(--color-danger-soft); color: var(--color-danger-ink); }
 
@@ -56,6 +57,7 @@
     [data-flat] .time-cell:has(.cell-person) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; align-content: center; column-gap: 0.625rem; }
     [data-flat] .time-cell:has(.cell-person) > .cell-day { grid-column: 1 / -1; }
   }
+  @media (max-width: 18rem) { .demo-bar { gap: 0.25rem; } } /* a phone at 150% text size or more */
   @media (min-width: 1024px) and (max-height: 800px) {
     .stage { gap: 1rem; padding-block: 1rem; }
     .stage > .stage-strip { padding: 0.75rem 1rem; }
