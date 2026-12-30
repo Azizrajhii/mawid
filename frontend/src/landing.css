@@ -3,7 +3,7 @@
 
   .hero { position: relative; z-index: 1; }
   .hero-text { padding-top: 1rem; }
-  .hero h1 { font-size: var(--size-hero-h1); }
+  .hero h1 { font-size: min(var(--size-hero-h1), 16vw); } /* the longest word fits a phone at 200% text size */
   .hero-actions { display: flex; flex-direction: column; margin-top: 0.75rem; }
 
   .app-window { margin: 0.5rem -0.25rem 0; overflow: hidden; }
@@ -103,7 +103,7 @@
     .day24-lit { inset-inline: var(--open) auto; top: 0; width: calc(var(--close) - var(--open)); height: 100%; }
     .day24-sunday { position: absolute; inset: auto 0 0; width: auto; height: 5rem; padding: 1.75rem 1.25rem; text-align: end; }
     .day24-notes { height: 18rem; }
-    .day24-notes li, .day24-notes li:nth-child(n) { top: 0; bottom: auto; inset-inline: auto calc(100% - var(--at)); width: 15.5rem; margin: 0; padding: 1.5rem 1rem 0 0; text-align: end; }
+    .day24-notes li, .day24-notes li:nth-child(n) { top: 0; bottom: auto; inset-inline: auto calc(100% - var(--at)); width: min(15.5rem, 35% - 2rem); margin: 0; padding: 1.5rem 1rem 0 0; text-align: end; text-wrap: balance; }
     .day24-notes li:nth-child(n)::before { inset-inline: auto 0; top: -6rem; width: 3px; height: 11.5rem; }
     .day24-notes li:nth-child(n)[data-sunday] { inset-inline: 0 auto; top: auto; bottom: 0; width: auto; height: 5rem; padding: 1rem 0 0 1.25rem; display: flex; gap: 1.5rem; align-items: baseline; text-align: start; }
   }
