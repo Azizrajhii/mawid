@@ -9,7 +9,10 @@
 
   .stage { position: relative; display: flex; flex: none; flex-direction: column; min-height: var(--size-dock-min); padding: 0.5rem 1rem; border-radius: var(--radius-surface) var(--radius-surface) 0 0; background: var(--color-surface); box-shadow: var(--shadow-lift); }
   .stage .panel-step:lang(ar) { font-size: 1.0625rem; }
-  .stage-strip { margin-block: 0.5rem; }
+  .step-card { display: contents; }
+  .stage-strip { order: 1; margin-block: 0.5rem; }
+  .panel-actions { order: 2; }
+  .cell-day { display: none; }
 
   @media (min-height: 520px) {
     .demo { height: 100dvh; min-height: 0; }
@@ -18,29 +21,43 @@
   }
   @media (max-width: 1023px) { .stage[data-empty] { display: none; } }
 
+  /* From 1024: the step card has one height in every step, the day takes all the rest. So the day never moves,
+     but for the one change after the first answer. */
   @media (min-width: 1024px) {
     .demo { height: 100dvh; min-height: 40rem; }
     .demo-bar { height: 3.5rem; padding-inline: 2rem 1.25rem; }
     .demo-main { display: grid; width: 100%; max-width: 90rem; margin-inline: auto; grid-template: 'log stage' minmax(0, 1fr) 'composer stage' auto / 23.75rem minmax(0, 1fr); }
-    .log { grid-area: log; padding: 1.25rem 1.5rem; overflow-y: auto; font-size: 0.9375rem; line-height: 1.5; }
-    .composer { grid-area: composer; padding: 0.75rem 1.5rem 1rem; background: transparent; border: 0; }
-    .stage { grid-area: stage; max-height: none; padding: 0; border-radius: 0; border-inline-start: 1px solid var(--color-border); box-shadow: none; overflow-y: auto; }
-    .stage > .panel-step { position: relative; padding: 1.75rem 2rem 0; }
-    .stage > .panel-actions { order: 1; padding-top: 1.25rem; }
-    .stage > .stage-strip { order: 2; margin: auto 0 0; padding: 1rem 2rem 1.25rem; }
-    /* Tall screens: the day takes the room the panel leaves. */
-    .stage .strip { --lane: clamp(3.75rem, (100dvh - 40rem) / 3, 7rem); }
-    /* Before the first step the day fills the screen, right under the start buttons. It goes to its compact place once, when a step arrives. */
-    .stage[data-start] > .stage-strip { display: flex; flex: 1 0 auto; flex-direction: column; margin: 0; padding-top: 1.75rem; }
-    .stage[data-start] .strip { --lane: auto; --bar: calc(100% - 1.5rem); display: flex; flex: 1; flex-direction: column; }
-    .stage[data-start] .strip-row { flex: 1 0 3.75rem; max-height: 20rem; }
-    .stage[data-start] .strip [data-testid='my-visit'] { height: calc(100% - 0.375rem); }
-    .stage[data-start] .visit { container-type: inline-size; }
-    .stage[data-start] .visit-label { padding: 0.25rem; font-size: 0.75rem; line-height: 1rem; white-space: nowrap; }
-    .stage[data-start] .visit-label > span { display: none; }
-    @container (min-width: 1.75rem) { .stage[data-start] .visit-label { display: block; } }
-    @container (min-width: 3.25rem) { .stage[data-start] .visit-label > span { display: block; } }
-    @media (prefers-reduced-motion: no-preference) { .stage[data-moved] > .stage-strip { animation: m-appear var(--dur) var(--ease-out) both; } }
+    .log { grid-area: log; padding: 1.25rem 1.5rem; overflow-y: auto; background: var(--color-surface); font-size: 0.9375rem; line-height: 1.5; }
+    .composer { grid-area: composer; padding: 0.75rem 1.5rem 1rem; border: 0; }
+    .stage { grid-area: stage; gap: 1.5rem; max-height: none; padding: 1.5rem 2rem; border-radius: 0; border-inline-start: 1px solid var(--color-border); background: transparent; box-shadow: none; overflow-y: auto; }
+
+    .step-card { position: relative; display: flex; flex: none; flex-direction: column; gap: 1rem; padding: var(--space-card); border: 1px solid var(--color-border); border-radius: var(--radius-window); background: var(--color-surface); box-shadow: var(--shadow-card); }
+    .stage[data-layout='working'] > .step-card { min-height: var(--size-step-card); }
+    .step-card > .panel-step:first-child { display: flex; flex: 1; flex-direction: column; justify-content: space-between; gap: 0.75rem; }
+    .step-rows { display: flex; flex: 1; flex-direction: column; justify-content: space-between; gap: 0.375rem; }
+    .panel-step[data-step='quick'], .panel-step[data-step='start'], .step-card > .panel-step[data-step='emergency'] { justify-content: center; }
+    .stage[data-empty] > .step-card { border-color: transparent; background: var(--color-danger-soft); color: var(--color-danger-ink); }
+
+    .stage > .stage-strip { display: flex; flex: 1 0 auto; flex-direction: column; order: 0; margin: 0; padding: var(--space-panel); border: 1px solid var(--color-border); border-radius: var(--radius-surface); background: var(--color-surface); }
+    .stage .strip { display: flex; flex: 1; flex-direction: column; }
+    .stage .strip-row { flex: 1; min-height: 3.5rem; max-height: 12rem; }
+    .stage .strip .lane { height: auto; }
+    /* Bar = lane - 28 at every size: 6 above, 16 for the name under the own block, 6 below. */
+    .stage .strip .lane > .visit { height: calc(100% - 1.75rem); }
+    .stage .own-visit > .visit { height: calc(100% - 1.375rem); }
+    .stage .strip-closed { flex: 1; }
+
+    /* Days with more times than two rows can hold: six equal cells, each with its date. */
+    [data-flat] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+    [data-flat] :is(.slot-day, .slot-cells) { display: contents; }
+    [data-flat] .slot-title { display: none; }
+    [data-flat] .cell-day { display: block; }
   }
+  @media (min-width: 1024px) and (max-height: 800px) {
+    .stage { gap: 1rem; padding-block: 1rem; }
+    .stage > .stage-strip { padding: 0.75rem 1rem; }
+    .stage .strip-head { min-height: 2.5rem; }
+  }
+  @media (min-width: 1024px) and (max-width: 1279px) { .stage .strip { --name: 3rem; } } /* so that half an hour still holds its time */
   @media (min-width: 1280px) { .demo-main { grid-template-columns: 30rem minmax(0, 1fr); } .demo-bar { padding-inline: 2rem 1.5rem; } }
 }

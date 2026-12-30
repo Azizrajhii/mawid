@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
-import { ArrowUp, CalendarDays, Check, MessageSquare } from 'lucide-react'
+import { Send, CalendarDays, Check, MessageSquare } from 'lucide-react'
 import { CHANNELS, type ChannelId } from '../channels'
 import scene from '../data/hero-scene.json'
 import { longDate, minutes, time } from '../format'
@@ -41,7 +41,7 @@ export function HeroScene() {
               </div>
             ))}
           </div>
-          <div className="scene-composer"><span>Ask for an appointment…</span><span className="scene-send"><ArrowUp className="size-5" strokeWidth={1.75} /></span></div>
+          <div className="scene-composer"><span>Ask for an appointment…</span><span className="scene-send"><Send className="size-5" strokeWidth={1.75} /></span></div>
         </div>
         <p className="app-window-bar md:hidden">Agenda, {doctor.name}</p>
         <div className="scene-agenda">

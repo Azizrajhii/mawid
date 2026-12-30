@@ -14,15 +14,16 @@ export function SlotPicker({ service, slots, lang, active, busy, tapped, onSend 
   const people = new Set(slots.map((s) => s.practitioner))
   const [chosen, setChosen] = useState(days[0])
   const of = (day: string) => slots.filter((s) => slotDate(s.id) === day).sort((a, b) => a.time.localeCompare(b.time) || a.practitioner.localeCompare(b.practitioner))
+  const flat = days.length > 3 || days.some((d) => of(d).length > 2)
   const chip = (day: string, options: Intl.DateTimeFormatOptions) => localDate(day, dateLocale[lang], options)
 
   return (
     <>
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="min-w-0 text-base font-semibold leading-5 max-lg:truncate lg:text-2xl lg:leading-tight">
-          <bdi>{service}</bdi>{people.size === 1 && <span className="font-normal text-text-muted max-lg:before:content-[',_'] lg:mt-0.5 lg:block lg:text-lg"><bdi>{slots[0].practitioner}</bdi></span>}
+        <h2 className="min-w-0 text-base font-semibold leading-5 max-lg:truncate lg:text-xl lg:leading-tight">
+          <bdi>{service}</bdi>{people.size === 1 && <span className="font-normal text-text-muted max-lg:before:content-[',_'] lg:ms-3 lg:text-lg"><bdi>{slots[0].practitioner}</bdi></span>}
         </h2>
-        <p className="shrink-0 text-2xs text-text-muted lg:text-end lg:text-xs"><span className="max-lg:sr-only">{t.suggested}<br /></span>{t.tunisTime}</p>
+        <p className="flex shrink-0 gap-x-3 text-2xs text-text-muted"><span className="max-lg:sr-only">{t.suggested}</span><span>{t.tunisTime}</span></p>
       </div>
       {days.length > 1 && (
         <div role="group" aria-label={t.dayGroup} className="mt-2 grid auto-cols-fr grid-flow-col gap-1.5 lg:hidden">
@@ -33,18 +34,19 @@ export function SlotPicker({ service, slots, lang, active, busy, tapped, onSend 
           ))}
         </div>
       )}
-      <div data-testid="slots" className={`mt-2 grid gap-x-4 gap-y-6 lg:mt-6 ${days.length > 1 ? 'lg:grid-cols-[repeat(auto-fit,minmax(8.125rem,1fr))]' : ''}`}>
+      <div data-testid="slots" data-flat={flat || undefined} className={`max-lg:mt-2 ${flat ? '' : 'lg:grid lg:auto-cols-fr lg:grid-flow-col lg:gap-x-4'}`}>
         {days.map((day) => {
           const own = of(day)
           return (
-            <div key={day} role="group" aria-label={own[0].day} className={day === chosen ? '' : 'max-lg:hidden'}>
-              <p className={`text-base font-semibold first-letter:uppercase ${days.length > 1 ? 'max-lg:hidden' : 'max-lg:mb-1'} lg:mb-2`}>{own[0].day}</p>
-              <div className={`grid gap-2 ${own.length > 1 ? 'max-lg:grid-cols-2' : ''} ${days.length === 1 ? 'lg:grid-cols-3' : ''}`}>
+            <div key={day} role="group" aria-label={own[0].day} className={`slot-day ${day === chosen ? '' : 'max-lg:hidden'}`}>
+              <p className={`slot-title text-base font-semibold first-letter:uppercase ${days.length > 1 ? 'max-lg:hidden' : 'max-lg:mb-1'} lg:mb-1.5 lg:truncate lg:leading-5`}>{own[0].day}</p>
+              <div className={`slot-cells grid gap-2 ${own.length > 1 ? 'max-lg:grid-cols-2' : ''} ${days.length === 1 ? 'lg:grid-cols-2' : ''}`}>
                 {own.map((s) => {
                   const picked = s.id === tapped
                   return (
-                    <button key={s.id} type="button" className={`time-cell ${own.length > 2 ? 'max-lg:!min-h-16' : ''}`} disabled={!active} data-picked={picked ? '' : undefined} aria-busy={(picked && busy) || undefined}
+                    <button key={s.id} type="button" className={`time-cell lg:!gap-0.5 ${flat ? 'lg:!min-h-20' : 'lg:!min-h-17'} ${own.length > 2 ? 'max-lg:!min-h-16' : ''}`} disabled={!active} data-picked={picked ? '' : undefined} aria-busy={(picked && busy) || undefined}
                       aria-label={`${s.time}, ${s.day}, ${s.practitioner}`} onClick={() => onSend(`${s.day}, ${s.time}`, { type: 'pick', slot_id: s.id })}>
+                      <span aria-hidden className="cell-day type-dense max-w-full truncate pe-5 text-2xs font-semibold">{chip(day, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
                       <bdi className="type-time text-3xl lg:text-4xl">{s.time}</bdi>
                       {people.size > 1 && <span className="type-dense max-w-full truncate text-2xs">{s.practitioner}</span>}
                       <span aria-hidden className="mark">{picked && busy && <LoaderCircle className="spinner size-4" />}</span>
@@ -56,7 +58,7 @@ export function SlotPicker({ service, slots, lang, active, busy, tapped, onSend 
           )
         })}
       </div>
-      <p className="mt-2 text-2xs leading-4 text-text-muted lg:mt-5 lg:text-xs">{t.consent} {t.otherDay}</p>
+      <p className="mt-2 text-2xs leading-4 text-text-muted lg:mt-0">{t.consent} {t.otherDay}</p>
     </>
   )
 }

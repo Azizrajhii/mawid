@@ -1,11 +1,13 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { Link } from 'react-router'
+import { CalendarDays, type LucideIcon } from 'lucide-react'
 import type { DashboardData, Visit } from '../api'
 import { closedOn, closedText } from '../calendar'
 import { prefetch } from '../chunks'
-import { count, longDate, minutes } from '../format'
+import { count, dayDate, longDate, minutes, shortName } from '../format'
 import { hasPlayed, markPlayed } from '../motion'
 import { at, LaneAxis, LaneBase, position } from './Lane'
+import { AppTitle, Legend, VisitLabel } from './Marks'
 
 interface Props {
   data: DashboardData | null
@@ -15,31 +17,37 @@ interface Props {
   only?: string
   note?: string
   highlight?: string
+  Icon?: LucideIcon
+  /** Where there is room for the channel names. */
+  legend?: string
   className?: string
 }
 
 /** One day of the clinic, drawn to scale: a lane per practitioner, 09:00 to 18:00. */
-export function DayStrip({ data, day, arrived, only, note, highlight, className = '' }: Props) {
+export function DayStrip({ data, day, arrived, only, note, highlight, Icon = CalendarDays, legend = 'max-xl:hidden', className = '' }: Props) {
   const known = !!data && !!day && data.week.some((d) => d.date === day)
   const closed = day ? closedOn(day) : null
+  const hide = (id?: string) => (only && only !== id ? 'max-lg:hidden' : '')
   return (
     <section aria-label="Day agenda" className={`strip min-w-0 ${className}`}>
-      <div className={`flex min-h-11 items-baseline justify-between gap-x-4 ${only ? 'max-lg:hidden' : ''}`}>
-        <h2 className="flex flex-wrap items-baseline gap-x-3 text-lg font-semibold"><span data-testid="day-title">{day ? longDate(day) : ' '}</span>{note && <span className="text-xs font-normal text-text-muted max-md:w-full">{note}</span>}</h2>
+      <div className={`strip-head ${hide()}`}>
+        <AppTitle Icon={Icon}><span data-testid="day-title">{day ? <><span className="md:hidden">{dayDate(day)}</span><span className="max-md:hidden">{longDate(day)}</span></> : ' '}</span></AppTitle>
+        {note && <span className="text-xs text-text-muted">{note}</span>}
+        <Legend className={`strip-legend ${legend}`} />
         {day && <Link to={`/clinic/agenda?day=${day}`} {...prefetch('clinic')} className="link link-row shrink-0">Open the agenda</Link>}
       </div>
       {closed ? (
-        <p className="off-hours grid h-44 place-items-center rounded-(--radius-block) px-4 text-center text-lg font-semibold">{closedText(closed)}</p>
+        <p className="strip-closed off-hours">{closedText(closed)}</p>
       ) : (
         <>
-          <LaneAxis className="ms-11 lg:ms-22" />
+          <LaneAxis className="ms-(--name)" />
           {(data?.practitioners ?? [1, 2, 3]).map((p) => {
-            if (typeof p === 'number') return <div key={p} className="strip-row box-content h-10 border-t border-border lg:h-(--lane)" />
+            if (typeof p === 'number') return <div key={p} className="strip-row"><div className="lane" /></div>
             const visits = known ? data!.appointments.filter((a) => a.date === day && a.practitioner_id === p.id) : []
             return (
-              <div key={p.id} className={`strip-row flex border-t border-border ${only && only !== p.id ? 'max-lg:hidden' : ''}`}>
-                <span className="type-dense flex h-10 w-11 shrink-0 items-center text-2xs font-semibold lg:h-11 lg:w-22 lg:text-xs"><span className="lg:hidden">{p.name.split(' ')[1]}</span><span className="max-lg:hidden">{p.name.split(' ').slice(0, 2).join(' ')}</span></span>
-                <ul aria-label={`${p.name}, ${count(visits.length, 'visit')}`} className={`lane min-w-0 flex-1 lg:h-(--lane) ${visits.some((v) => v.mine) ? 'h-14' : 'h-10'}`}>
+              <div key={p.id} className={`strip-row ${hide(p.id)}`}>
+                <span className="strip-name type-dense text-2xs font-semibold"><span className="md:hidden">{p.name.split(' ')[1]}</span><span className="max-md:hidden">{shortName(p.name)}</span></span>
+                <ul aria-label={`${p.name}, ${count(visits.length, 'visit')}`} className="lane" data-own={visits.some((v) => v.mine) || undefined}>
                   {known && <LaneBase windows={p.windows[day!] ?? []} />}
                   {visits.map((v) => <Block key={v.ref} visit={v} arrived={arrived.get(v.ref)} highlight={highlight === v.ref} />)}
                 </ul>
@@ -53,21 +61,21 @@ export function DayStrip({ data, day, arrived, only, note, highlight, className 
 }
 
 function Block({ visit: v, arrived, highlight }: { visit: Visit; arrived?: 'new' | 'changed'; highlight: boolean }) {
-  // The visitor's booking lands once on the clinic's side, the first time they see it there.
-  const surface = `clinic:${v.ref}:${v.date}${v.start}`
-  const first = useRef(highlight && !hasPlayed(surface))
-  useEffect(() => { if (highlight) markPlayed(surface) }, [highlight, surface])
-  const label = `${v.start}, ${v.service}`
+  // The visitor's booking lands once on each side: in the demo when it is made, in the clinic the first time they see it there.
+  const surface = `${highlight ? 'clinic' : 'day'}:${v.ref}:${v.date}${v.start}`
+  const first = useRef(v.mine && !hasPlayed(surface))
+  useEffect(() => { if (v.mine) markPlayed(surface) }, [v.mine, surface])
   if (!v.mine) {
-    return <li data-channel={v.channel} data-arrived={arrived} className="visit absolute top-1.5 h-7 lg:h-(--bar)" style={at(v.start, v.end)}><span className="sr-only">{label}</span><span aria-hidden className="visit-label type-dense"><b>{v.start}</b><span>{v.patient}</span></span></li>
+    return <li data-channel={v.channel} data-arrived={arrived} className="visit" style={at(v.start, v.end)}><span className="sr-only">{v.start}, {v.service}</span><VisitLabel start={v.start} service={v.service} name={v.patient} channel={v.channel} /></li>
   }
   // After 14:00 the name goes to the left of the block, or it would leave the lane.
   const flip = minutes(v.start) >= 840
-  const width = position(minutes(v.end)) - position(minutes(v.start))
-  const place: CSSProperties = flip ? { right: `${100 - position(minutes(v.end))}%` } : { left: `${position(minutes(v.start))}%` }
+  const left = position(minutes(v.start))
+  const width = `max(${position(minutes(v.end)) - left}cqw - 2px, var(--own-min))`
+  const place: CSSProperties = flip ? { right: `calc(${100 - left}% - 1px - ${width})` } : { left: `calc(${left}% + 1px)` }
   return (
-    <li data-testid="my-visit" className={`absolute top-1.5 z-10 flex flex-col ${flip ? 'items-end' : 'items-start'}`} style={place}>
-      <span data-mine="" data-arrived={arrived ?? (first.current ? 'new' : undefined)} data-highlight={highlight || undefined} className="visit h-7 lg:h-(--bar)" style={{ width: `${width}cqw` }} />
+    <li data-testid="my-visit" className={`own-visit ${flip ? 'items-end' : 'items-start'}`} style={place}>
+      <span data-mine="" data-arrived={arrived ?? (first.current ? 'new' : undefined)} data-highlight={highlight || undefined} className="visit" style={{ width: `calc(${width})` }}><VisitLabel start={v.start} service={v.service} /></span>
       <span className="type-dense block max-w-48 truncate rounded-sm bg-surface px-0.5 text-xs font-semibold leading-4 text-own-ink"><span className="tabular-nums">{v.start}</span> {v.patient}<span className="sr-only">, {v.service}, your booking</span></span>
     </li>
   )

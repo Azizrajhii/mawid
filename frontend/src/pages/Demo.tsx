@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ListChecks } from 'lucide-react'
 import '@fontsource-variable/noto-sans-arabic/wght.css'
 import '../demo.css'
-import type { ToolStep } from '../api'
+import type { ToolStep, Visit } from '../api'
 import { useMessages } from '../chatStore'
 import { refresh, useClinic } from '../clinicStore'
 import { BookingPanel } from '../components/BookingPanel'
@@ -30,6 +30,11 @@ export function Demo() {
   const wanted = card?.date ?? (picked && step.name !== 'start' ? slotDate(picked) : undefined)
   const { data, failed, arrived } = useClinic({ day: wanted })
   const day = wanted ?? data?.day
+  // The live update can be faster than the answer: the booking lands when the panel says "booked", not before.
+  const settled = useRef(new Set<string>())
+  const place = (v: Visit) => `${v.ref} ${v.date} ${v.start}`
+  useEffect(() => { if (data && !panel.busy) settled.current = new Set(data.appointments.filter((v) => v.mine).map(place)) })
+  const shown = data && panel.busy ? { ...data, appointments: data.appointments.filter((v) => !v.mine || settled.current.has(place(v))) } : data
   const booked = step.name === 'booked' ? step.card.rows.practitioner : undefined
 
   return (
@@ -44,10 +49,10 @@ export function Demo() {
       <main id="content" tabIndex={-1} className="demo-main">
         <Chat messages={messages} pending={messages.at(-1)?.status === 'pending'} onShowSteps={(m) => show(m.trace)}>
           {(say) => (
-            <BookingPanel panel={panel} onSend={say} strip={
+            <BookingPanel panel={panel} onSend={say} working={messages.some((m) => m.role === 'assistant' && m.status === 'done')} strip={
               <div className={`stage-strip ${booked ? '' : 'max-lg:hidden'}`}>
-                {(data || !failed) && <DayStrip data={data} day={day} arrived={arrived} note={data && !wanted && day !== data.today ? 'Next open day' : undefined} only={data?.practitioners.find((p) => p.name === booked)?.id} />}
-                {failed && <p className="flex min-h-11 flex-wrap items-center gap-x-3 text-xs">{data ? 'The agenda could not be refreshed' : 'The agenda could not be loaded'}{!data && <button type="button" className="btn btn-secondary btn-sm" onClick={() => void refresh()}>Reload the agenda</button>}</p>}
+                {(data || !failed) && <DayStrip data={shown} day={day} arrived={arrived} note={failed ? 'The agenda could not be refreshed' : data && !wanted && day !== data.today ? 'Next open day' : undefined} only={data?.practitioners.find((p) => p.name === booked)?.id} />}
+                {failed && !data && <p className="flex min-h-11 flex-wrap items-center gap-x-3 text-xs">The agenda could not be loaded <button type="button" className="btn btn-secondary btn-sm" onClick={() => void refresh()}>Reload the agenda</button></p>}
               </div>
             } />
           )}

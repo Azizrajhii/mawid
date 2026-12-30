@@ -28,10 +28,10 @@ export function LaneBase({ windows }: { windows: string[][] }) {
 }
 
 /** Hour numbers above the lanes. On phones every third one. */
-export function LaneAxis({ className = '' }: { className?: string }) {
+export function LaneAxis({ className = '', narrow }: { className?: string; /** In a small card: 17 would touch 18. */ narrow?: boolean }) {
   return (
     <div aria-hidden className={`relative h-5 ${className}`}>
-      {HOURS.map((h) => <span key={h} className={`type-axis absolute top-0 text-text-muted text-[0.875rem] lg:text-[1rem] ${h === CLOSE ? '-translate-x-full' : ''} ${h % 180 ? 'max-md:hidden' : ''} ${h === CLOSE - 60 ? 'max-xl:hidden' : ''}`} style={{ left: `${pct(h)}%` }}>{String(h / 60).padStart(2, '0')}</span>)}
+      {HOURS.map((h) => <span key={h} className={`type-axis absolute top-0 text-text-muted text-[0.875rem] lg:text-[1rem] ${h === CLOSE ? '-translate-x-full' : ''} ${h % 180 ? 'max-md:hidden' : ''} ${narrow && h === CLOSE - 60 ? 'max-xl:hidden' : ''}`} style={{ left: `${pct(h)}%` }}>{String(h / 60).padStart(2, '0')}</span>)}
     </div>
   )
 }

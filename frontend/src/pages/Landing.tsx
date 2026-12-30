@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { ArrowRight, ArrowRightLeft, ArrowUp, Check, Clock, HeartPulse, Languages, MessageCircle, type LucideIcon } from 'lucide-react'
+import { ArrowRight, ArrowRightLeft, Send, Check, Clock, HeartPulse, Languages, MessageCircle, type LucideIcon } from 'lucide-react'
 import '../landing.css'
 import { opening_hours } from '../../../backend/data/clinic.json'
 import type { ChannelId } from '../channels'
@@ -114,7 +114,7 @@ function Steps() {
         <>
           <p className="bubble bubble-patient !max-w-full text-base leading-snug">{scene.message}</p>
           <p className="bubble bubble-agent flex gap-1.5 !py-3.5">{[1, 2, 3].map((i) => <i key={i} className="size-2 rounded-full bg-text-muted" />)}</p>
-          <p className="step-composer"><span>Ask for an appointment…</span><span className="grid size-9 place-items-center rounded-(--radius-block) bg-primary text-on-primary"><ArrowUp className="size-5" strokeWidth={1.75} /></span></p>
+          <p className="step-composer"><span>Ask for an appointment…</span><span className="grid size-9 place-items-center rounded-(--radius-block) bg-primary text-on-primary"><Send className="size-5" strokeWidth={1.75} /></span></p>
         </>
       ),
     },
@@ -133,7 +133,7 @@ function Steps() {
         <>
           <p className="font-semibold">{doctor.name}</p>
           <div>
-            <LaneAxis />
+            <LaneAxis narrow />
             <div className="lane h-20 border-y border-border">
               <LaneBase windows={doctor.windows} />
               {scene.visits.filter((v) => v.practitioner_id === doctor.id).map((v) => <SceneVisit key={v.start} visit={v} className="inset-y-2" />)}
@@ -205,7 +205,7 @@ function Features() {
           </Feature>
           <Feature kind="hours" Icon={Clock} className="lg:col-span-5" title="Books inside real working hours" body="It offers only free times inside each practitioner's hours, outside lunch and days off.">
             <div aria-hidden>
-              <LaneAxis className="ms-16" />
+              <LaneAxis narrow className="ms-16" />
               {scene.practitioners.map((p) => (
                 <div key={p.id} className="flex items-center border-t border-border">
                   <span className="type-dense w-16 shrink-0 text-2xs font-semibold">{shortName(p.name)}</span>

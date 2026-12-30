@@ -46,6 +46,6 @@ export const shortName = (name: string) => name.split(' ').slice(0, 2).join(' ')
 /** Labels for small blocks, by the English name the API sends. The full name is always in the accessible text. */
 const SHORT: Record<string, string> = {
   'Dental check-up': 'Check-up', 'Teeth cleaning': 'Cleaning', 'Cavity filling (composite)': 'Filling', 'Simple extraction': 'Extraction', 'Root canal treatment': 'Root canal', 'Teeth whitening': 'Whitening',
-  'Orthodontic consultation': 'Ortho exam', 'Braces adjustment': 'Braces', 'Dental aligner / night guard': 'Aligner', "Children's check-up": 'Child visit', 'Fissure sealant (child)': 'Sealant', 'Dental emergency visit': 'Emergency',
+  'Orthodontic consultation': 'Ortho', 'Braces adjustment': 'Braces', 'Dental aligner / night guard': 'Aligner', "Children's check-up": 'Child visit', 'Fissure sealant (child)': 'Sealant', 'Dental emergency visit': 'Emergency',
 }
 export const shortService = (name: string) => SHORT[name] ?? name
