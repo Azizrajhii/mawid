@@ -43,8 +43,8 @@ export function Shell() {
           </div>
           <nav aria-label="Clinic" className="mt-5 grid gap-1">
             {NAV.map(({ to, label, Icon }) => (
-              <NavLink key={to} to={to} end={to === '/clinic'} className="side-link" aria-label={to.endsWith('callbacks') && open > 0 ? `Call-backs, ${open} open` : undefined}>
-                <Icon className="size-5" strokeWidth={1.75} aria-hidden /> {label}
+              <NavLink key={to} to={to} end={to === '/clinic'} className="side-link">
+                <Icon className="size-5" strokeWidth={1.75} aria-hidden /> <span>{label}{to.endsWith('callbacks') && open > 0 && <span className="sr-only"> {open} open</span>}</span>
                 {to.endsWith('callbacks') && <Badge open={open} className="ms-auto" />}
               </NavLink>
             ))}
@@ -60,9 +60,9 @@ export function Shell() {
       </div>
       <nav aria-label="Clinic" className="tabbar">
         {NAV.map(({ to, label, Icon }) => (
-          <NavLink key={to} to={to} end={to === '/clinic'} className="tab" aria-label={to.endsWith('callbacks') && open > 0 ? `Call-backs, ${open} open` : undefined}>
+          <NavLink key={to} to={to} end={to === '/clinic'} className="tab">
             <span className="tab-icon"><Icon className="size-5" strokeWidth={1.75} aria-hidden />{to.endsWith('callbacks') && <Badge open={open} className="absolute -top-1 start-7" />}</span>
-            {label}
+            <span>{label}{to.endsWith('callbacks') && open > 0 && <span className="sr-only"> {open} open</span>}</span>
           </NavLink>
         ))}
       </nav>

@@ -66,7 +66,7 @@ export function Agenda() {
     said.current = day
   }, [sentence, day])
 
-  // A link to one visit brings it into view, once.
+  // A link to one visit brings it into view, once. A visit opened by a tap already is.
   const scrolled = useRef<string>(undefined)
   useEffect(() => {
     if (!target || view !== 'day' || scrolled.current === target) return
@@ -141,7 +141,7 @@ export function Agenda() {
               </div>
             </div>
             {known && !visits.length && <p className="mb-3">No visits this day.</p>}
-            <DayGrid day={day} practitioners={data.practitioners} visits={visits} known={known} now={data.now} chosen={chosen} arrived={arrived} highlight={target} onOpen={(v) => sheet.open(v.ref)} />
+            <DayGrid day={day} practitioners={data.practitioners} visits={visits} known={known} now={data.now} chosen={chosen} arrived={arrived} highlight={target} onOpen={(v) => { scrolled.current = v.ref; sheet.open(v.ref) }} />
           </>
         )}
       </div>

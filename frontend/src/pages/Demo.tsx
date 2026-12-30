@@ -46,7 +46,7 @@ export function Demo() {
           {(say) => (
             <BookingPanel panel={panel} onSend={say} strip={
               <div className={`stage-strip ${booked ? '' : 'max-lg:hidden'}`}>
-                {(data || !failed) && <DayStrip data={data} day={day} arrived={arrived} only={data?.practitioners.find((p) => p.name === booked)?.id} />}
+                {(data || !failed) && <DayStrip data={data} day={day} arrived={arrived} note={data && !wanted && day !== data.today ? 'Next open day' : undefined} only={data?.practitioners.find((p) => p.name === booked)?.id} />}
                 {failed && <p className="flex min-h-11 flex-wrap items-center gap-x-3 text-xs">{data ? 'The agenda could not be refreshed' : 'The agenda could not be loaded'}{!data && <button type="button" className="btn btn-secondary btn-sm" onClick={() => void refresh()}>Reload the agenda</button>}</p>}
               </div>
             } />

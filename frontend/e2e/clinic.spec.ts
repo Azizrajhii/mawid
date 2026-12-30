@@ -87,6 +87,18 @@ test('a call-back is marked as done, stays done after a reload, and can be undon
   await expect(same.getByRole('button', { name: /^Mark as done/ })).toBeVisible()
 })
 
+test('opening a visit leaves the agenda where it is', async ({ page }) => {
+  await page.goto('/clinic/agenda')
+  await expect(page.getByRole('link', { name: /^Call-backs \d+ open$/ }).filter({ visible: true })).toBeVisible()
+  const visit = page.locator('.grid-visit button').filter({ visible: true }).first()
+  await visit.waitFor()
+  const before = await page.evaluate(() => scrollY)
+  await visit.evaluate((el) => (el as HTMLElement).click())
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.waitForTimeout(500)
+  expect(await page.evaluate(() => scrollY)).toBe(before)
+})
+
 test('patients can be searched, and an empty result can be cleared', async ({ page }) => {
   await page.goto('/clinic/patients')
   await expect(page.getByTestId('patient-row').first()).toBeVisible()
