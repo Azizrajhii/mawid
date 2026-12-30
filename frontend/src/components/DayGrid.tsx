@@ -52,8 +52,8 @@ export function DayGrid({ day, practitioners, visits, known, now, chosen, arrive
                       aria-label={v.mine ? `${v.start} to ${v.end}, ${v.service}, your booking, ${v.patient}` : `${v.start} to ${v.end}, ${v.service}, patient ${v.patient_ref}, ${label}`}
                       className="visit type-dense relative flex h-full w-full flex-col py-1.5 pe-8 ps-2 text-xs leading-[1.125rem]">
                       <span className="max-w-full shrink-0 truncate"><b className="text-base">{v.start}</b> {v.patient}</span>
-                      <span className="max-w-full shrink-0 truncate">{v.service}</span>
-                      {length >= 45 && <span className="max-w-full shrink-0 truncate">{v.mine ? 'Your booking' : label}{v.moves.length > 0 && ', Moved'}</span>}
+                      <span className="grid-second max-w-full shrink-0 truncate font-semibold">{v.service}</span>
+                      {length >= 45 && <span className="grid-second max-w-full shrink-0 truncate">{v.mine ? 'Your booking' : label}{v.moves.length > 0 && ', Moved'}</span>}
                       <Icon className="absolute end-2 top-2 size-4" strokeWidth={1.75} aria-hidden />
                     </button>
                   </li>

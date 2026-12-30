@@ -122,7 +122,7 @@ export function Agenda() {
 
       {gone && <p className="mt-4 font-semibold">This visit is no longer on this day.</p>}
       <div ref={plot} className="mt-5">
-        <h2 data-testid="day-title" className={view === 'week' ? 'sr-only' : 'mb-3 text-xl font-semibold leading-tight'}>{fullDate(day)}</h2>
+        <h2 data-testid="day-title" className={view === 'week' ? 'sr-only' : 'mb-3 text-xl font-bold leading-tight'}>{fullDate(day)}</h2>
         {view === 'week' ? <WeekGrid data={data} days={days} known={known} /> : closed && opening ? (
           <div className="off-hours grid h-60 content-center justify-items-center gap-4 rounded-(--radius-block) px-4 text-center">
             <p className="text-2xl font-semibold">{closedText(closed)}</p>

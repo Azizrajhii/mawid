@@ -7,7 +7,7 @@ import { at, LaneBase } from './Lane'
 /** Six days by three practitioners, in the same directions as the day view, so the week fits a phone. */
 export function WeekGrid({ data, days, known }: { data: Pick<DashboardData, 'today' | 'practitioners' | 'appointments'>; days: string[]; known: boolean }) {
   return (
-    <table className="week-grid">
+    <div className="week-frame"><table className="week-grid">
       <thead>
         <tr><th scope="col"><span className="sr-only">Day</span></th>{data.practitioners.map((p) => <th key={p.id} scope="col"><span className="md:hidden">{shortName(p.name)}</span><span className="max-md:hidden">{p.name}</span></th>)}</tr>
       </thead>
@@ -27,7 +27,7 @@ export function WeekGrid({ data, days, known }: { data: Pick<DashboardData, 'tod
                     <Link to={`/clinic/agenda?day=${day}&with=${p.id}`} preventScrollReset aria-label={`${longDate(day)}, ${p.name}${known ? `, ${count(visits.length, 'visit')}` : ''}${own.length ? `, yours at ${own.map((v) => v.start).join(', ')}` : ''}`} className="week-cell">
                       <span className="lane block h-6 md:h-10">
                         {known && <LaneBase windows={windows} />}
-                        {visits.map((v) => <span key={v.ref} data-channel={v.channel} data-mine={v.mine ? '' : undefined} className={`visit absolute inset-y-0 !min-w-[3px] !rounded-[3px] data-mine:z-10 data-mine:!min-w-2 ${v.mine ? '' : '!border-s-2'}`} style={at(v.start, v.end)} />)}
+                        {visits.map((v) => <span key={v.ref} data-channel={v.channel} data-mine={v.mine ? '' : undefined} className={`visit absolute inset-y-0 !min-w-[3px] !rounded-[3px] data-mine:z-10 data-mine:!min-w-2`} style={at(v.start, v.end)} />)}
                       </span>
                       <span className="type-dense mt-1 flex justify-between gap-1 text-2xs leading-4 md:text-xs"><span>{known ? count(visits.length, 'visit') : ' '}</span>{own[0] && <b className="text-own-ink">{own[0].start}</b>}</span>
                     </Link>
@@ -38,6 +38,6 @@ export function WeekGrid({ data, days, known }: { data: Pick<DashboardData, 'tod
           )
         })}
       </tbody>
-    </table>
+    </table></div>
   )
 }

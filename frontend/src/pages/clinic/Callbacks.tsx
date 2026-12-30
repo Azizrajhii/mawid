@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { Check, LoaderCircle } from 'lucide-react'
+import { Check, LoaderCircle, PhoneCall } from 'lucide-react'
 import { announce } from '../../announce'
 import { ApiError, fetchCallbacks, setCallback, type Callback } from '../../api'
 import { setOpenCallbacks, useClinic } from '../../clinicStore'
@@ -50,9 +50,10 @@ export function Callbacks() {
       ) : (
         <>
           <p className="mb-2 text-lg font-semibold">{open ? `${open} open` : 'All done'}</p>
-          <ul className="max-w-4xl border-t border-border">
+          <ul className="callbacks">
             {rows.map((c) => <Row key={c.id} item={c} today={data?.today ?? ''} onChange={update} onGone={() => { setReset(true); load() }} />)}
           </ul>
+          {rows.length <= 3 && <p className="mt-4 text-text-muted">To create a call-back, ask for a person in the demo chat. <Link to="/demo" className="link">Open the demo chat</Link></p>}
         </>
       )}
     </>
@@ -82,14 +83,15 @@ function Row({ item: c, today, onChange, onGone }: { item: Callback; today: stri
   }
 
   return (
-    <li data-testid="callback-row" className={`grid grid-cols-[4rem_minmax(0,1fr)] gap-x-3 border-b border-border py-4 md:grid-cols-[6rem_minmax(0,1fr)_8.75rem] md:gap-x-5 ${done ? 'text-text-muted' : ''}`}>
+    <li data-testid="callback-row" data-done={done || undefined} className="panel callback">
+      <span aria-hidden className="callback-icon"><PhoneCall className="size-5" strokeWidth={1.75} /></span>
       <p className="leading-tight"><span className="type-time text-xl">{clock(c.created_at)}</span><span className="block text-2xs text-text-muted">{c.created_at.startsWith(today) ? 'Today' : dayDate(c.created_at)}</span></p>
       <div className="min-w-0">
         <p dir="auto" className="max-w-[65ch] break-words text-lg leading-snug">{c.reason}</p>
         <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs"><span>{c.phone ?? 'No number yet'}</span><ChannelMark channel={c.channel} />{c.mine && <YoursTag />}{done && <span className="inline-flex items-center gap-1 font-semibold text-success-ink"><Check className="size-4" aria-hidden /> Done {clock(c.done_at!)}</span>}</p>
         <p role={error ? 'alert' : undefined} className="min-h-5 text-xs font-semibold text-danger">{error}</p>
       </div>
-      <div className="col-start-2 md:col-start-3 md:row-start-1">
+      <div className="col-start-2 md:col-start-4 md:row-start-1">
         <button type="button" onClick={() => void toggle()} aria-disabled={busy || undefined} aria-busy={busy || undefined} aria-label={label} className={`btn btn-sm w-full ${done ? 'btn-ghost' : 'btn-secondary'}`}>{busy && <LoaderCircle className="spinner size-4" aria-hidden />}<span className="callback-action"><span key={String(done)}>{done ? 'Undo' : 'Mark as done'}</span></span></button>
       </div>
     </li>

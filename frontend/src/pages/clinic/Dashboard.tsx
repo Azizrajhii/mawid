@@ -1,13 +1,15 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import { CalendarCheck, Clock, List, PhoneCall } from 'lucide-react'
 import type { DashboardData, Visit } from '../../api'
 import { announce } from '../../announce'
 import { closedOn, nextOpening } from '../../calendar'
-import { CHANNEL_IDS, CHANNELS } from '../../channels'
+import { CHANNELS } from '../../channels'
 import { refresh, useClinic } from '../../clinicStore'
+import { Board } from '../../components/Board'
 import { DayStrip } from '../../components/DayStrip'
-import { ChannelMark, StatusTag, YoursTag } from '../../components/Marks'
-import { clock, count, dayDate, longDate, shortDate, shortName, weekdayShort } from '../../format'
+import { AppTitle, ChannelMark, StatusTag, YoursTag } from '../../components/Marks'
+import { clock, count, dayDate, longDate, shortName, weekdayShort } from '../../format'
 import { LoadFailed, PageHead } from './Shell'
 
 export function Dashboard() {
@@ -32,13 +34,13 @@ export function Dashboard() {
     <>
       <PageHead title="Dashboard">{data && <p className="text-text-muted max-lg:hidden">{longDate(data.now)}, {clock(data.now)}</p>}</PageHead>
       {failed && !data ? <LoadFailed title="The dashboard could not be loaded" onRetry={() => void refresh()} /> : (
-        <div className="grid grid-cols-1 gap-5 lg:gap-7">
+        <div className="dash">
           {asked && <YourBooking ready={ready} visit={highlight} practitioners={data?.practitioners} />}
           <Board data={data} />
-          <DayStrip data={data} day={day} arrived={arrived} note={next ? 'Next open day' : undefined} highlight={highlight?.ref} />
-          <div className="grid gap-8 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] xl:gap-10">
+          <DayStrip data={data} day={day} arrived={arrived} note={next ? 'Next open day' : undefined} highlight={highlight?.ref} Icon={Clock} legend="md:max-xl:hidden" className="panel" />
+          <div className="grid items-start gap-3 md:gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
             <Latest data={data} arrived={arrived} highlight={highlight?.ref} />
-            <div className="grid content-start gap-8 md:max-xl:grid-cols-2">
+            <div className="grid items-start gap-3 md:gap-4 md:max-xl:grid-cols-2">
               <Today data={data} />
               {data && <ToCall data={data} />}
             </div>
@@ -67,7 +69,7 @@ function YourBooking({ ready, visit, practitioners }: { ready: boolean; visit: V
   return (
     <div data-testid="your-booking" data-state={cancelled ? 'cancelled' : visit.moves.length ? 'moved' : 'booked'} className={`your-booking ${cancelled ? 'bg-surface text-text-muted outline-1 -outline-offset-1 outline-dashed outline-border-strong' : 'own'}`}>
       <p className="order-1">
-        {cancelled ? <s className="type-time text-4xl">{visit.start}</s> : <span className="type-time text-4xl">{visit.start}</span>}
+        {cancelled ? <s className="type-time text-4xl md:text-5xl">{visit.start}</s> : <span className="type-time text-4xl md:text-5xl">{visit.start}</span>}
       </p>
       <div className="min-w-0 leading-snug max-md:contents md:order-2 md:flex-1">
         <div className="flex items-baseline gap-3 max-md:w-full">
@@ -81,48 +83,13 @@ function YourBooking({ ready, visit, practitioners }: { ready: boolean; visit: V
   )
 }
 
-function Board({ data }: { data: DashboardData | null }) {
-  const k = data?.kpis
-  const closed = data && closedOn(data.today)
-  const opening = data && closed && nextOpening(data.today)
-  const remaining = data?.today_list.filter((v) => `${v.date}T${v.start}` > data.now).length ?? 0
-  const coming = !!data && !!k && k.week.from > data.today
-  const n = (value: number | undefined) => value ?? <><span aria-hidden>–</span><span className="sr-only">Loading</span></>
-  return (
-    <section aria-label="Visits and call-backs" data-testid="board" className="board">
-      <div className="board-today">
-        {closed && opening ? (
-          <><p className="type-time text-5xl">Closed</p><p className="leading-snug">{closed.reason}<span className="block text-text-muted">Opens {dayDate(opening.date)}, {opening.time}</span></p></>
-        ) : (
-          <>
-            <p className="type-time text-figure leading-[0.85]">{n(k?.visits_today)}</p>
-            <p className="leading-snug">{k?.visits_today === 1 ? 'visit scheduled today' : 'visits scheduled today'}<span className="block text-text-muted">{data ? remaining || !k?.visits_today ? `${remaining} still to come` : 'The day is over' : ' '}</span></p>
-          </>
-        )}
-      </div>
-      <div className="board-week">
-        <p className="flex flex-wrap items-baseline gap-x-2"><span className="type-time text-3xl">{n(k?.week.total)}</span> <span>{k?.week.total === 1 ? 'visit' : 'visits'} {coming ? 'in the coming week' : 'this week'}{k && <span className="text-text-muted">, {shortDate(k.week.from)} to {shortDate(k.week.to)}</span>}</span></p>
-        <ul aria-label="By booking channel" className="channel-bar">
-          {CHANNEL_IDS.map((id) => <li key={id} data-channel={id} className="visit type-dense" style={{ flexGrow: k?.week[id] ?? 1 }}>{CHANNELS[id].label} <b>{k?.week[id] ?? '–'}</b></li>)}
-        </ul>
-      </div>
-      <p className="board-cell"><span className="type-time text-3xl">{n(k?.cancelled_7d)}</span> <span className="leading-snug text-text-muted">{k?.cancelled_7d === 1 ? 'cancellation' : 'cancellations'} in the last 7 days</span></p>
-      <Link to="/clinic/callbacks" className="board-cell hover:bg-raised"><span className="type-time text-3xl">{n(k?.callbacks_open)}</span> <span className="leading-snug text-link underline underline-offset-3">{k?.callbacks_open === 1 ? 'call-back' : 'call-backs'} not done</span></Link>
-    </section>
-  )
-}
-
-function Heading({ title, children }: { title: string; children?: ReactNode }) {
-  return <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"><h2 className="text-lg font-semibold">{title}</h2>{children}</div>
-}
-
 function Latest({ data, arrived, highlight }: { data: DashboardData | null; arrived: ReadonlyMap<string, 'new' | 'changed'>; highlight?: string }) {
   const today = data?.kpis.booked_today
   const total = today ? today.web + today.whatsapp + today.desk : 0
   const split = today && [[today.web, 'web chat'], [today.whatsapp, 'WhatsApp'], [today.desk, 'front desk']].filter(([n]) => n).map(([n, name]) => `${n} ${name}`).join(', ')
   return (
-    <section className="min-w-0">
-      <Heading title="Latest bookings">{data && <p className="text-xs text-text-muted">{total ? `${total} booked since midnight: ${split}` : 'No new booking since midnight'}</p>}</Heading>
+    <section className="panel">
+      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"><AppTitle Icon={List}>Latest bookings</AppTitle>{data && <p className="text-xs text-text-muted">{total ? `${total} booked since midnight: ${split}` : 'No new booking since midnight'}</p>}</div>
       {data && !data.latest.length ? <p>No bookings yet. <Link to="/demo" className="link">Make a booking</Link></p> : (
         <table className="table">
           <colgroup><col className="w-16 md:w-24" /><col /><col className="w-44 max-md:hidden" /><col className="w-10 md:w-32" /></colgroup>
@@ -161,12 +128,12 @@ function Today({ data }: { data: DashboardData | null }) {
     empty = `Closed today. The clinic opens ${longDate(opening.date)} at ${opening.time}.`
   } else if (data && !next.length) empty = past ? 'The day is over.' : 'No visits today.'
   return (
-    <section className="min-w-0">
-      <Heading title="Today" />
+    <section className="panel">
+      <div className="mb-2"><AppTitle Icon={CalendarCheck}>Today</AppTitle></div>
       {empty ? <p>{empty}</p> : (
-        <ul className="border-t border-border">
+        <ul className="border-t border-border-subtle">
           {data && next.slice(0, 6).map((v) => (
-            <li key={v.ref} className="row-link relative flex min-h-12 items-center gap-4 border-b border-border py-1.5 leading-snug">
+            <li key={v.ref} className="row-link relative flex min-h-12 items-center gap-4 border-b border-border-subtle py-1.5 leading-snug">
               <span className="type-time w-12 shrink-0 text-xl">{v.start}</span>
               <span className="min-w-0 flex-1"><Link to={`/clinic/agenda?day=${v.date}&visit=${v.ref}`} className="row-target block truncate font-semibold">{v.service}</Link><span className="block truncate text-text-muted">{v.patient}, {shortName(who(data, v.practitioner_id))}</span></span>
               {v.mine && <YoursTag />}
@@ -182,12 +149,12 @@ function Today({ data }: { data: DashboardData | null }) {
 
 function ToCall({ data }: { data: DashboardData | null }) {
   return (
-    <section className="min-w-0">
-      <Heading title="To call back" />
+    <section className="panel">
+      <div className="mb-2"><AppTitle Icon={PhoneCall}>To call back</AppTitle></div>
       {data && !data.tasks.length ? <p>Nobody is waiting for a call.</p> : (
-        <ul className="border-t border-border">
+        <ul className="border-t border-border-subtle">
           {data?.tasks.slice(0, 3).map((t) => (
-            <li key={t.id} className="flex gap-4 border-b border-border py-2.5 leading-snug">
+            <li key={t.id} className="flex gap-4 border-b border-border-subtle py-2.5 leading-snug">
               <span className="type-time w-12 shrink-0 text-xl">{t.created_at.startsWith(data.today) ? clock(t.created_at) : weekdayShort(t.created_at)}</span>
               <span className="min-w-0"><span dir="auto" className="line-clamp-2 break-words">{t.reason}</span><span className="text-text-muted">{t.phone ?? 'No number yet'}</span></span>
             </li>

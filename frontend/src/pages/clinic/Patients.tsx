@@ -89,12 +89,12 @@ export function Patients() {
         </div>
       ) : (
         <>
-          <table className="table">
+          <div className="panel"><table className="table">
             <colgroup><col className="w-[42%] lg:w-[22%]" /><col className="max-lg:hidden" /><col className="max-lg:hidden" /><col className="w-[36%] lg:w-[18%]" /><col className="max-lg:hidden" /><col className="w-[22%] lg:w-[10%]" /></colgroup>
             <thead><tr><th scope="col">Patient</th><th scope="col" className="max-lg:hidden">Phone</th><th scope="col" className="max-lg:hidden">Last visit</th><th scope="col">Next visit</th><th scope="col" className="max-lg:hidden">Channel</th><th scope="col" className="num">Visits</th></tr></thead>
             <tbody ref={rows}>
               {all ? found.slice(0, limit).map((p) => (
-                <tr key={p.ref} data-testid="patient-row" className={`row-link h-14 leading-snug ${p.mine ? 'bg-primary-soft' : ''}`}>
+                <tr key={p.ref} data-testid="patient-row" className={`row-link h-14 leading-snug ${p.mine ? 'row-own' : ''}`}>
                   <td><button type="button" onClick={() => sheet.open(p.ref)} aria-label={`${p.ref}, ${p.name}`} className="row-target font-semibold underline decoration-border-strong underline-offset-3">{p.ref}</button><span className="flex flex-wrap items-center gap-x-2"><span className="truncate text-text-muted">{p.name}</span>{p.mine && <YoursTag />}</span></td>
                   <td className="max-lg:hidden">{p.phone}</td>
                   <td className="max-lg:hidden">{p.last ? <When at={p.last} /> : <span className="text-text-muted">None</span>}</td>
@@ -104,7 +104,7 @@ export function Patients() {
                 </tr>
               )) : Array.from({ length: 8 }, (_, i) => <tr key={i}><td className="h-14" /><td className="max-lg:hidden" /><td className="max-lg:hidden" /><td /><td className="max-lg:hidden" /><td /></tr>)}
             </tbody>
-          </table>
+          </table></div>
           {found.length > limit && <button type="button" className="btn btn-secondary btn-sm mt-4 max-md:w-full" onClick={more}>Show 50 more</button>}
         </>
       )}

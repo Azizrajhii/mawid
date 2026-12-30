@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Link, NavLink, Outlet } from 'react-router'
-import { CalendarDays, Info, LayoutDashboard, PhoneCall, Settings, TriangleAlert, Users } from 'lucide-react'
+import { CalendarDays, Info, LayoutDashboard, MessageSquare, PhoneCall, Settings, TriangleAlert, Users } from 'lucide-react'
 import '../../clinic.css'
 import { announce, useAnnouncement } from '../../announce'
 import { prefetch } from '../../chunks'
@@ -36,12 +36,13 @@ export function Shell() {
       <DemoBanner />
       <div className="lg:flex">
         <aside className="clinic-side">
-          <Wordmark className="px-3 text-2xl" />
+          <Wordmark className="px-3 text-2xl [&>span]:!text-band-accent" />
           <div className="px-3">
             <p className="font-semibold leading-snug">Clinique Dentaire Nour El Ain</p>
-            <p className="text-2xs text-text-muted">Fictional clinic</p>
+            <p className="text-2xs text-band-muted">Fictional clinic</p>
           </div>
-          <nav aria-label="Clinic" className="mt-5 grid gap-1">
+          <p className="side-group">Clinic</p>
+          <nav aria-label="Clinic" className="grid gap-1">
             {NAV.map(({ to, label, Icon }) => (
               <NavLink key={to} to={to} end={to === '/clinic'} className="side-link">
                 <Icon className="size-5" strokeWidth={1.75} aria-hidden /> <span>{label}{to.endsWith('callbacks') && open > 0 && <span className="sr-only"> {open} open</span>}</span>
@@ -49,12 +50,10 @@ export function Shell() {
               </NavLink>
             ))}
           </nav>
-          <hr className="my-3 border-border" />
+          <p className="side-group">This demo</p>
           <Link to="/how-it-works" {...prefetch('how')} className="side-link"><Info className="size-5" strokeWidth={1.75} aria-hidden /> How it works</Link>
-          <div className="mt-auto grid gap-2 pt-6">
-            <Link to="/demo" {...prefetch('demo')} className="btn btn-secondary btn-sm">Try the booking demo</Link>
-            <div className="flex items-center justify-between gap-1 ps-3"><Live /><ThemeToggle /></div>
-          </div>
+          <Link to="/demo" {...prefetch('demo')} className="side-link mt-1"><MessageSquare className="size-5" strokeWidth={1.75} aria-hidden /> Try the booking demo</Link>
+          <div className="mt-auto flex items-center justify-between gap-1 ps-3 pt-6 text-band-muted"><Live /><ThemeToggle className="text-band-text" /></div>
         </aside>
         <main id="content" tabIndex={-1} className="clinic-main outline-none"><Outlet /></main>
       </div>
@@ -78,14 +77,14 @@ function Badge({ open, className }: { open: number; className: string }) {
     if (before.current !== null && open > before.current && before.current > 0) bump(el.current)
     before.current = open || before.current
   }, [open])
-  return <span ref={el} aria-hidden className={`grid h-5 min-w-6 place-items-center rounded-full bg-text px-1.5 text-2xs font-semibold text-bg ${open ? '' : 'invisible'} ${className}`}>{open}</span>
+  return <span ref={el} aria-hidden className={`grid h-5 min-w-6 place-items-center nav-badge rounded-full px-1.5 text-2xs font-semibold ${open ? '' : 'invisible'} ${className}`}>{open}</span>
 }
 
 function Live() {
   const { data, failed } = useClinic()
   if (!data) return <p className="min-h-5 text-2xs leading-tight" />
   return (
-    <p data-live={failed ? 'lost' : 'on'} className={`flex min-h-5 items-center gap-2 text-2xs leading-tight ${failed ? 'text-desk-ink' : 'text-text-muted'}`}>
+    <p data-live={failed ? 'lost' : 'on'} className={`flex min-h-5 items-center gap-2 text-2xs leading-tight ${failed ? 'font-semibold' : ''}`}>
       {failed ? <TriangleAlert className="size-4 shrink-0" strokeWidth={1.75} aria-hidden /> : <span aria-hidden className="size-2 shrink-0 rounded-full bg-success" />}
       {failed ? `Connection lost. Showing data from ${clock(data.now)}.` : `Live, updated ${clock(data.now)}`}
     </p>
@@ -95,13 +94,13 @@ function Live() {
 /** Every clinic page starts with this: its name, and on phones the two actions the sidebar holds on desktop. */
 export function PageHead({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <header className="mb-4 lg:mb-6 lg:flex lg:min-h-11 lg:items-center lg:justify-between lg:gap-6">
+    <header className="mb-3 lg:mb-4 lg:flex lg:min-h-11 lg:items-center lg:justify-between lg:gap-6">
       <div className="flex items-center lg:contents">
-        <h1 tabIndex={-1} className="text-2xl font-semibold leading-tight">{title}</h1>
+        <h1 tabIndex={-1} className="type-display text-3xl">{title}</h1>
         <Link to="/how-it-works" aria-label="How it works" className="btn-icon ms-auto lg:hidden"><Info className="size-5" strokeWidth={1.75} aria-hidden /></Link>
         <ThemeToggle className="lg:hidden" />
       </div>
-      <div className="lg:hidden"><Live /></div>
+      <div className="text-text-muted lg:hidden"><Live /></div>
       {children}
     </header>
   )
