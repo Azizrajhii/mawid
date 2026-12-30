@@ -5,7 +5,7 @@ export function Part({ id, title, aside, children }: { id: string; title: string
   return (
     <section aria-labelledby={id} className="border-t border-border">
       <div className="wrap section grid gap-x-6 gap-y-8 lg:grid-cols-12">
-        <div className="lg:col-span-4"><h2 id={id} className="type-display text-4xl">{title}</h2>{aside}</div>
+        <div className="lg:col-span-4"><h2 id={id} className="title-section">{title}</h2>{aside}</div>
         <div className="min-w-0 lg:col-span-8">{children}</div>
       </div>
     </section>

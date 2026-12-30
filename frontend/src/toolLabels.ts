@@ -10,6 +10,7 @@ export const TOOLS: Record<string, { label: string; effect: string }> = {
   handoff_to_human: { label: 'Asks the staff to call back', effect: 'adds a call-back task' },
   safety_check: { label: 'Checks for danger signs and pain', effect: 'run by code' },
 }
+export const RUN_BY = { model: 'chosen by the AI', code: 'run by code', rules: 'offline rules' }
 export const RULES = [
   { risk: 'Two patients get the same time', code: 'The database refuses the second booking.', how: 'Each booking locks its 15-minute blocks for that practitioner. Only one booking can hold a block.' },
   { risk: 'A visit changes without consent', code: 'A booking, move or cancellation waits for a clear yes.', how: 'The AI can only prepare a change. It happens when the patient presses Confirm or writes a yes that the code recognises in the four languages.' },

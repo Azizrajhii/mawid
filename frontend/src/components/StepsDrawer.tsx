@@ -1,10 +1,9 @@
 import { Link } from 'react-router'
 import type { ToolStep } from '../api'
 import { count, longDate } from '../format'
-import { RULES, TOOLS } from '../toolLabels'
+import { RULES, RUN_BY, TOOLS } from '../toolLabels'
 import { Sheet } from './Sheet'
 
-const BY = { model: 'chosen by the AI', code: 'run by code', rules: 'offline rules' }
 const ARGS: Record<string, string> = { service: 'treatment', topic: 'topic', date_from: 'from', date_to: 'to', practitioner: 'practitioner', part_of_day: 'time of day', around_time: 'around', slot_id: 'time', new_slot_id: 'time', patient_name: 'name', phone: 'phone', notes: 'note', appointment_id: 'booking', reason: 'reason' }
 
 /** "amel-20261230-0900" is a date and a time. */
@@ -26,7 +25,7 @@ export function StepsDrawer({ open, steps, onClose }: { open: boolean; steps: To
             <li key={i} data-testid="tool-step" className="relative border-s border-border pb-6 ps-5 last:border-transparent last:pb-0">
               <span aria-hidden className="absolute -start-[4.5px] top-1.5 size-2 rounded-full bg-text" />
               <p className="text-lg font-semibold leading-snug">{TOOLS[s.name]?.label ?? s.name}</p>
-              <p className="text-2xs text-text-muted">{s.name}, {BY[s.by]}</p>
+              <p className="text-2xs text-text-muted">{s.name}, {RUN_BY[s.by]}</p>
               {Object.keys(s.args).length > 0 && (
                 <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5">
                   {Object.entries(s.args).map(([k, v]) => (

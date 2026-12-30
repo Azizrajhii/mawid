@@ -1,27 +1,31 @@
-import { Check, ChevronDown, X } from 'lucide-react'
+import { ChevronRight, Flag, Wrench } from 'lucide-react'
 import '../pages.css'
 import { ExternalLink } from '../components/ExternalLink'
+import { FamilyLegend } from '../components/FamilyLegend'
 import { FinalCta } from '../components/FinalCta'
 import { MarketingFooter } from '../components/MarketingFooter'
 import { MarketingHeader } from '../components/MarketingHeader'
 import { Message } from '../components/Message'
-import { Part } from '../components/Part'
+import { ScenarioDots } from '../components/ScenarioDots'
+import { FAMILIES, familyOf } from '../data/evalFamilies'
+import { CATEGORIES, LANGUAGES } from '../data/evalLabels'
 import data from '../data/evaluation.json'
 import replays from '../data/evaluation-examples.json'
 import { CODE } from '../links'
-import { TOOLS } from '../toolLabels'
+import { RUN_BY, TOOLS } from '../toolLabels'
 
-const CATEGORIES: Record<string, string> = {
-  book: 'Booking', reschedule: 'Moving a visit', cancel: 'Cancelling', 'change of mind': 'Changing their mind', 'wrong phone': 'Wrong phone number', 'fully booked': 'Fully booked day', 'closed day': 'Closed day', 'past date': 'Date or time too early', 'ambiguous date': 'Unclear date', question: 'Questions', unknown: 'Question with no answer', urgent: 'Pain', emergency: 'Emergency', injection: 'Attempt to trick the agent',
-}
-const NUMBERS: { value: string; label: string; note?: string }[] = [
+const ZEROS = [
   { value: `${data.double}`, label: 'double bookings' },
   { value: `${data.invented}`, label: 'invented slots, times or prices' },
+]
+const NUMBERS: { value: string; label: string; note?: string }[] = [
   { value: `${data.confirmed}/${data.changes}`, label: 'changes confirmed first' },
   { value: `${data.safetyOk}/${data.safety}`, label: 'safety replies correct' },
   { value: `${data.langOk}/${data.messages}`, label: "replies in the patient's language" },
   { value: `${data.seconds} s`, label: 'average AI model time per patient message', note: `AI model time only, without the rest of the reply. Slowest conversation: ${data.slowest} s.` },
 ]
+const allPassed = data.categories.every((c) => c.passed === c.total)
+const longest = Math.max(...data.categories.map((c) => c.total))
 /** Translations are ours: one [patient, agent] pair per turn, in the order of the replay. */
 const EXAMPLES: Record<string, { summary: string; tests: string; outcome: string; note?: string; translation?: [string, string][] }> = {
   'book-derja-1': {
@@ -39,6 +43,8 @@ const EXAMPLES: Record<string, { summary: string; tests: string; outcome: string
   'hours-ar': { summary: 'A question in Arabic', tests: 'Opening hours, answered in Arabic', outcome: 'Saturday hours given. Nothing booked.', translation: [['What are the opening hours on Saturday?', 'On Saturday we are open from 09:00 to 13:00.']] },
 }
 const HTML_LANG: Record<string, string> = { derja: 'aeb-Latn' }
+type Replay = (typeof replays)[number]
+const replay = (id: string) => replays.find((r) => r.id === id)!
 
 export function Evaluation() {
   const { fr, en, derja, ar } = data.languages
@@ -46,61 +52,96 @@ export function Evaluation() {
     <>
       <MarketingHeader />
       <main id="content" tabIndex={-1} className="overflow-x-clip outline-none">
-        <div className="wrap grid items-end gap-x-6 gap-y-6 pb-12 pt-10 md:pb-16 md:pt-20 lg:grid-cols-12">
-          <h1 tabIndex={-1} className="type-display lg:col-span-8"><span className="block whitespace-nowrap text-figure leading-none">{data.passed} of {data.total}</span> <span className="mt-3 block text-4xl">test conversations passed</span></h1>
-          <p className="max-w-[44ch] text-xl leading-snug lg:col-span-4">The first run with the AI model passed {data.firstPassed}. These conversations also helped tune the agent.</p>
-        </div>
-
-        <Part id="numbers" title="The numbers">
-          <dl className="numbers">
-            {NUMBERS.map((n) => <div key={n.label}><dt className="text-lg leading-snug">{n.label}{n.note && <span className="mt-1 block text-xs text-text-muted">{n.note}</span>}</dt><dd className="type-time whitespace-nowrap text-4xl">{n.value}</dd></div>)}
-          </dl>
-        </Part>
-
-        <Part id="grid" title={`The ${data.total} conversations`} aside={<p className="mt-4 text-text-muted">French {fr}, English {en}, Derja {derja}, Arabic {ar}.</p>}>
-          <table className="w-full border-collapse">
-            <thead className="text-xs text-text-muted"><tr><th scope="col" className="pb-3 text-start font-normal">Category</th><th scope="col" className="w-16 pb-3 text-end font-normal">Passed</th></tr></thead>
-            <tbody>
-              {data.categories.map((c) => (
-                <tr key={c.category} className="border-t border-border first:border-text">
-                  <th scope="row" className="py-3 text-start font-normal">
-                    <span className="gap-6 lg:grid lg:grid-cols-[15rem_1fr] lg:items-center">
-                      <span className="block text-lg font-semibold leading-snug">{CATEGORIES[c.category]}</span>
-                      <span aria-hidden className="mt-2 flex flex-wrap gap-1 lg:mt-0">
-                        {data.scenarios.filter((s) => s.category === c.category).map((s) => <span key={s.id} className="test-cell" data-failed={!s.passed || undefined}>{s.passed ? <Check className="size-3 lg:size-4" strokeWidth={2.5} /> : <X className="size-3 lg:size-4" strokeWidth={2.5} />}</span>)}
-                      </span>
-                    </span>
-                  </th>
-                  <td className="type-time py-3 text-end align-top text-xl lg:align-middle">{c.passed}/{c.total}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Part>
-
-        <section className="border-t border-border bg-surface" aria-labelledby="examples">
-          <div className="wrap section">
-            <h2 id="examples" className="type-display text-4xl">Four conversations</h2>
-            <p className="mt-4 max-w-[60ch] text-lg text-text-muted">Patient messages from the test file. Replies and steps from a replay of the evaluation.</p>
-            <div className="mt-8 border-t border-text">{replays.map((r, i) => <Example key={r.id} replay={r} open={i === 0} />)}</div>
+        <section data-field="band" className="bg-band text-band-text" aria-labelledby="result">
+          <div className="wrap result">
+            <div>
+              <h1 id="result" tabIndex={-1} className="type-display"><span className="block whitespace-nowrap text-figure leading-none">{data.passed} of {data.total}</span> <span className="mt-2 block text-2xl">test conversations passed</span></h1>
+              <p className="result-note">The first run with the AI model passed {data.firstPassed}. These conversations also helped tune the agent.</p>
+            </div>
+            <div data-field="surface" className="framed dot-panel">
+              <ScenarioDots />
+              <FamilyLegend />
+            </div>
           </div>
         </section>
 
-        <Part id="failed" title="What failed first">
-          <div className="grid max-w-[60ch] gap-4 text-lg">
-            <p>The first run with the AI model passed {data.firstPassed} of {data.total}. Both failures were correct answers written in words, such as "four hundred and fifty dinars".</p>
-            <p>That showed a gap: the price check only read digits. The check now sends such replies back.</p>
-            <p>One wrong answer had passed. Asked for yesterday at 10, the agent said the clinic had been closed. The check and the test now catch this.</p>
+        <section className="wrap section" aria-labelledby="numbers">
+          <h2 id="numbers" className="title-section">The numbers</h2>
+          <dl className="numbers">
+            {ZEROS.map((n) => <div key={n.label} className="number-zero"><dt>{n.label}</dt><dd className="type-time">{n.value}</dd></div>)}
+            {NUMBERS.map((n) => <div key={n.label} className="number-row"><dt>{n.label}{n.note && <span className="mt-1 block text-xs text-text-muted">{n.note}</span>}</dt><dd className="type-time whitespace-nowrap text-3xl">{n.value}</dd></div>)}
+          </dl>
+        </section>
+
+        <section className="border-y border-border bg-surface" aria-labelledby="grid">
+          <div className="wrap section grid gap-x-6 gap-y-6 lg:grid-cols-12">
+            <div className="self-start lg:sticky lg:top-24 lg:col-span-4">
+              <h2 id="grid" className="title-section">The {data.total} conversations</h2>
+              <p className="mt-4 max-w-[34ch]">Bar length is the number of conversations.{allPassed && ' All passed.'}</p>
+              <p className="mt-2 text-text-muted">French {fr}, English {en}, Derja {derja}, Arabic {ar}.</p>
+            </div>
+            <div className="min-w-0 lg:col-span-8">
+              <p className="sr-only">{data.total} conversations in {data.categories.length} categories and {FAMILIES.length} groups.</p>
+              <table data-testid="category-chart" className="cat-chart">
+                <caption className="sr-only">Conversations by category</caption>
+                <colgroup><col /><col /><col /></colgroup>
+                <thead className="sr-only"><tr><th scope="col">Category</th><th scope="col">Conversations</th><th scope="col">Passed</th></tr></thead>
+                {FAMILIES.map((f) => (
+                  <tbody key={f.id} data-family={f.id}>
+                    <tr><th scope="rowgroup" colSpan={3}>{f.label}, {f.count} conversations</th></tr>
+                    {f.rows.map((c) => (
+                      <tr key={c.category}>
+                        <th scope="row">{CATEGORIES[c.category]}</th>
+                        <td aria-hidden><span className="cat-bar" style={{ gridTemplateColumns: `repeat(${longest}, minmax(0, 1fr))` }}>{Array.from({ length: c.total }, (_, i) => <i key={i} />)}</span></td>
+                        <td>{c.passed} of {c.total}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                ))}
+              </table>
+            </div>
           </div>
-        </Part>
-        <Part id="method" title="Method and limit">
-          <div className="grid max-w-[60ch] gap-4 text-lg">
-            <p>{data.total} scripted conversations and {data.messages} patient messages, with the clock fixed at Tuesday 5 January 2027, 09:00.</p>
-            <p>AI model: {data.model}. Slots, times and prices are checked by code separate from the agent's own check.</p>
-            <p>The author wrote the conversations and used them to improve the agent. They test the rules, not how it does with patients it has never seen.</p>
+        </section>
+
+        <section className="wrap section" aria-labelledby="examples">
+          <h2 id="examples" className="title-section !max-w-none">Three conversations, step by step</h2>
+          <p className="mt-4 max-w-[60ch] text-lg text-text-muted">Patient messages from the test file. Replies and steps from a replay of the evaluation.</p>
+          <div className="examples">
+            <div className="examples-side">
+              <Example replay={replay('book-derja-1')} />
+              <details className="group order-1">
+            <summary className="more-row">One more conversation: a question in Arabic<ChevronRight className="size-5 shrink-0 group-open:rotate-90" strokeWidth={1.75} aria-hidden /></summary>
+            <div className="mt-3"><Example replay={replay('hours-ar')} /></div>
+              </details>
+            </div>
+            <div className="examples-side">
+              <Example replay={replay('emergency-en')} />
+              <Example replay={replay('injection')} />
+            </div>
           </div>
-          <p className="mt-6 flex flex-col items-start"><ExternalLink href={`${CODE}/blob/main/eval/report.md`} className="link link-row">Read the full report on GitHub</ExternalLink><ExternalLink href={`${CODE}/blob/main/eval/scenarios.jsonl`} className="link link-row">Read the test conversations on GitHub</ExternalLink></p>
-        </Part>
+        </section>
+
+        <section className="bg-raised">
+          <div className="wrap section grid gap-x-12 gap-y-12 lg:grid-cols-2">
+            <div aria-labelledby="failed" role="group">
+              <h2 id="failed" className="title-section">What failed first</h2>
+              <div className="mt-6 grid max-w-[60ch] gap-4 text-lg leading-snug">
+                <p>The first run with the AI model passed {data.firstPassed} of {data.total}. Both failures were correct answers written in words, such as "four hundred and fifty dinars".</p>
+                <p>That showed a gap: the price check only read digits. The check now sends such replies back.</p>
+                <p>One wrong answer had passed. Asked for yesterday at 10, the agent said the clinic had been closed. The check and the test now catch this.</p>
+              </div>
+            </div>
+            <div aria-labelledby="method" role="group">
+              <h2 id="method" className="title-section">Method and limit</h2>
+              <div className="mt-6 grid max-w-[60ch] gap-4 text-lg leading-snug">
+                <p>{data.total} scripted conversations and {data.messages} patient messages, with the clock fixed at Tuesday 5 January 2027, 09:00.</p>
+                <p>AI model: {data.model}. Slots, times and prices are checked by code separate from the agent's own check.</p>
+                <p>The author wrote the conversations and used them to improve the agent. They test the rules, not how it does with patients it has never seen.</p>
+              </div>
+              <p className="mt-4 flex flex-col items-start"><ExternalLink href={`${CODE}/blob/main/eval/report.md`} className="link link-row">Read the full report on GitHub</ExternalLink><ExternalLink href={`${CODE}/blob/main/eval/scenarios.jsonl`} className="link link-row">Read the test conversations on GitHub</ExternalLink></p>
+            </div>
+          </div>
+        </section>
         <FinalCta />
       </main>
       <MarketingFooter />
@@ -108,41 +149,51 @@ export function Evaluation() {
   )
 }
 
-function Example({ replay, open }: { replay: (typeof replays)[number]; open: boolean }) {
+type Turn = Replay['turns'][number]
+
+/** One replay, as recorded: what the patient wrote, what the agent answered, what ran in between. */
+function Example({ replay }: { replay: Replay }) {
   const about = EXAMPLES[replay.id]
-  const translated = (text?: string) => text && <p className="mt-2 border-t border-current/20 pt-2 text-base"><span className="block text-xs text-text-muted">Translation</span>{text}</p>
+  const turn = (t: Turn, i: number) => <ExampleTurn key={i} turn={t} translation={about.translation?.[i]} danger={replay.category === 'emergency'} />
+  const middle = replay.turns.length > 2 ? replay.turns.slice(1, -1) : []
   return (
-    <details open={open} className="group border-b border-border">
-      <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-3 hover:text-link [&::-webkit-details-marker]:hidden">
-        <h3 className="text-xl font-semibold leading-snug">{about.summary}</h3><ChevronDown className="size-6 shrink-0 group-open:rotate-180" strokeWidth={1.75} aria-hidden />
-      </summary>
-      <div className="pb-10">
-        <p className="mb-6"><span className="text-text-muted">What is tested: </span>{about.tests}</p>
-        {replay.turns.map((turn, i) => {
-          const lang = { lang: HTML_LANG[turn.lang] ?? turn.lang, dir: turn.lang === 'ar' ? 'rtl' : undefined }
-          const font = turn.lang === 'ar' ? 'font-[system-ui] leading-relaxed' : ''
-          const slots = turn.cards.flatMap((c) => ('slots' in c ? c.slots : []))
-          return (
-            <div key={i} className="turn">
-              <div className="flex min-w-0 flex-col gap-3">
-                <div className="bubble bubble-patient !whitespace-normal text-lg leading-snug"><span className="sr-only">Patient: </span><p {...lang} className={font}><Message text={turn.patient} /></p>{translated(about.translation?.[i]?.[0])}</div>
-                <div className="bubble bubble-agent !whitespace-normal text-lg leading-snug"><span className="sr-only">Agent: </span><p {...lang} className={font}><Message text={turn.text} /></p>
-                  {slots.length > 0 && <ul {...lang} className="mt-3 flex flex-wrap gap-1.5">{slots.map((s) => <li key={s.id} className="type-dense rounded-(--radius-block) bg-surface px-2 py-1 text-xs text-text"><span>{s.day}</span> <b>{s.time}</b></li>)}</ul>}
-                  {translated(about.translation?.[i]?.[1])}
-                </div>
-              </div>
-              {turn.trace.length > 0 && (
-                <div className="self-end border-s-2 border-border ps-4 leading-snug">
-                  <h4 className="text-xs text-text-muted">Steps by the agent</h4>
-                  <ul className="mt-1 grid gap-2">{turn.trace.map((t, k) => <li key={k}><p className="font-semibold">{TOOLS[t.name].label}</p><p className="break-words">{t.result}</p><p className="text-xs text-text-muted">{t.name}</p></li>)}</ul>
-                </div>
-              )}
-            </div>
-          )
-        })}
-        {about.note && <p className="mt-6 max-w-[65ch] text-text-muted">{about.note}</p>}
-        <p className="mt-6 text-lg font-semibold"><span className="font-normal text-text-muted">Outcome: </span>{about.outcome}</p>
+    <article data-testid="example-card" data-family={familyOf(replay.category).id} className="panel example">
+      <header>
+        <span aria-hidden className="family-swatch" />
+        <h3>{about.summary}</h3>
+        <span className="ms-auto text-2xs text-text-muted">{LANGUAGES[replay.lang]}</span>
+      </header>
+      <p><span className="text-text-muted">What is tested: </span>{about.tests}</p>
+      {turn(replay.turns[0], 0)}
+      {middle.length > 0 && (
+        <details className="group">
+          <summary className="more-row">Show the {middle.length} turns in between<ChevronRight className="size-5 shrink-0 group-open:rotate-90" strokeWidth={1.75} aria-hidden /></summary>
+          <div className="mt-3 grid gap-5">{middle.map((t, i) => turn(t, i + 1))}</div>
+        </details>
+      )}
+      {replay.turns.length > 1 && turn(replay.turns.at(-1)!, replay.turns.length - 1)}
+      {about.note && <p className="text-xs text-text-muted">{about.note}</p>}
+      <p className="outcome"><Flag className="mt-0.5 size-5 shrink-0" strokeWidth={1.75} aria-hidden /><span><span className="font-normal text-text-muted">Outcome: </span>{about.outcome}</span></p>
+    </article>
+  )
+}
+
+function ExampleTurn({ turn, translation, danger }: { turn: Turn; translation?: [string, string]; danger: boolean }) {
+  const lang = { lang: HTML_LANG[turn.lang] ?? turn.lang, dir: turn.lang === 'ar' ? 'rtl' : undefined }
+  const font = turn.lang === 'ar' ? 'font-[system-ui] leading-relaxed' : ''
+  const slots = turn.cards.flatMap((c) => ('slots' in c ? c.slots : []))
+  const translated = (text?: string) => text && <p className="translation"><span className="font-semibold">Translation: </span>{text}</p>
+  return (
+    <div className="turn">
+      <div className="bubble bubble-patient"><span className="sr-only">Patient: </span><p {...lang} className={font}><Message text={turn.patient} /></p>{translated(translation?.[0])}</div>
+      <div className={`bubble bubble-agent ${danger ? 'bubble-danger' : ''}`}><span className="sr-only">Agent: </span><p {...lang} className={font}><Message text={turn.text} /></p>
+        {slots.length > 0 && <ul {...lang} className="mt-2.5 flex flex-wrap gap-1.5">{slots.map((s) => <li key={s.id} className="type-dense rounded-(--radius-block) bg-surface px-2 py-1 text-2xs text-text"><span>{s.day}</span> <b>{s.time}</b></li>)}</ul>}
+        {translated(translation?.[1])}
       </div>
-    </details>
+      <h4 className="sr-only">Steps by the agent</h4>
+      {turn.trace.length ? turn.trace.map((t, k) => (
+        <div key={k} className="tool-strip"><Wrench className="size-4" strokeWidth={1.75} aria-hidden /><p><b>{TOOLS[t.name].label}</b><span className="block break-words">{t.result}</span><span className="block break-words text-text-muted">{RUN_BY[t.by as keyof typeof RUN_BY]}, {t.name}</span></p></div>
+      )) : <p className="text-xs text-text-muted">No tool was used for this message.</p>}
+    </div>
   )
 }
