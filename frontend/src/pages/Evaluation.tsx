@@ -49,7 +49,7 @@ const replay = (id: string) => replays.find((r) => r.id === id)!
 
 export function Evaluation() {
   const { fr, en, derja, ar } = data.languages
-  const [wide] = useState(() => matchMedia('(min-width: 1024px)').matches) // the fourth conversation starts open where it fills the shorter column
+  const [wide] = useState(() => matchMedia('(min-width: 64rem)').matches) // the fourth conversation starts open where it fills the shorter column
   return (
     <>
       <MarketingHeader />
@@ -57,7 +57,7 @@ export function Evaluation() {
         <section data-field="band" className="overflow-clip bg-band text-band-text" aria-labelledby="result">
           <div className="wrap result">
             <div>
-              <h1 id="result" tabIndex={-1} className="type-display"><span className="block whitespace-nowrap text-figure leading-none">{data.passed} of {data.total}</span> <span className="mt-2 block text-2xl">test conversations passed</span></h1>
+              <h1 id="result" tabIndex={-1} className="type-display"><span className="block whitespace-nowrap text-[length:min(var(--step-figure),24vw)] leading-none">{data.passed} of {data.total}</span> <span className="mt-2 block text-2xl">test conversations passed</span></h1>
               <p className="result-note">The first run with the AI model passed {data.firstPassed}. These conversations also helped tune the agent.</p>
             </div>
             <div data-field="surface" className="framed dot-panel">

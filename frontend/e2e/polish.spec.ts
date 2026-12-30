@@ -208,3 +208,23 @@ test('an Arabic booking keeps the card at one height', async ({ page, isMobile }
   await expect(page.getByTestId('booked-card')).toBeVisible()
   expect(await height()).toBe(start)
 })
+
+test("with a larger browser font every page opens on its title", async ({ page, context, isMobile }) => {
+  test.skip(isMobile, 'sets its own desktop sizes')
+  test.setTimeout(180_000)
+  const cdp = await context.newCDPSession(page)
+  for (const font of [20, 24, 32]) {
+    await cdp.send('Page.setFontSizes', { fontSizes: { standard: font } })
+    for (const width of [1100, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 900 })
+      for (const path of ['/', '/demo', '/how-it-works', '/evaluation', '/clinic', '/clinic/agenda', '/clinic/patients', '/clinic/callbacks', '/clinic/settings']) {
+        await page.goto(path)
+        await page.waitForLoadState('networkidle') // with its data
+        const at = `${path}, font ${font}, ${width} px wide`
+        const title = await page.locator('h1:visible').boundingBox()
+        expect(title!.y + title!.height, at).toBeLessThanOrEqual(900)
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), at).toBeLessThanOrEqual(width)
+      }
+    }
+  }
+})

@@ -19,11 +19,11 @@
     .log { overflow-y: auto; overscroll-behavior: contain; }
     .stage { max-height: 60dvh; overflow-y: auto; }
   }
-  @media (max-width: 1023px) { .stage[data-empty] { display: none; } }
+  @media (max-width: 63.9375rem) { .stage[data-empty] { display: none; } }
 
   /* From 1024: the step card has one height in every step, the day takes all the rest. So the day never moves,
      but for the one change after the first answer. */
-  @media (min-width: 1024px) {
+  @media (min-width: 64rem) {
     .demo { height: 100dvh; min-height: 40rem; }
     .demo-bar { height: 3.5rem; padding-inline: 2rem 1.25rem; }
     .demo-main { display: grid; width: 100%; max-width: 90rem; margin-inline: auto; grid-template: 'log stage' minmax(0, 1fr) 'composer stage' auto / 23.75rem minmax(0, 1fr); }
@@ -58,11 +58,11 @@
     [data-flat] .time-cell:has(.cell-person) > .cell-day { grid-column: 1 / -1; }
   }
   @media (max-width: 18rem) { .demo-bar { gap: 0.25rem; } } /* a phone at 150% text size or more */
-  @media (min-width: 1024px) and (max-height: 800px) {
+  @media (min-width: 64rem) and (max-height: 800px) {
     .stage { gap: 1rem; padding-block: 1rem; }
     .stage > .stage-strip { padding: 0.75rem 1rem; }
     .stage .strip-head { min-height: 2.5rem; }
   }
-  @media (min-width: 1024px) and (max-width: 1279px) { .stage .strip { --name: 3rem; } } /* so that half an hour still holds its time */
-  @media (min-width: 1280px) { .demo-main { grid-template-columns: 30rem minmax(0, 1fr); } .demo-bar { padding-inline: 2rem 1.5rem; } }
+  @media (min-width: 64rem) and (max-width: 79.9375rem) { .stage .strip { --name: 3rem; } } /* so that half an hour still holds its time */
+  @media (min-width: 80rem) { .demo-main { grid-template-columns: 30rem minmax(0, 1fr); } .demo-bar { padding-inline: 2rem 1.5rem; } }
 }

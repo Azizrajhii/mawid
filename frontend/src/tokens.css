@@ -324,10 +324,10 @@
   --size-flow-icon: 3rem;
   --size-figure-zero: 4rem;        /* the two zeros on /evaluation; 6rem from 1024 */
 }
-@media (min-width: 768px) { :root { --space-page: 1.5rem; --size-header: 4rem; --size-window-bar: 2.75rem; --size-hero-h1: 3.5rem; --size-hero-row: 4.5rem; --size-hero-overlap: 5rem; } }
-@media (min-width: 1024px) { :root { --size-slot-cell: 5.5rem; --size-axis-col: 4.5rem; --size-hero-h1: 3.25rem; --size-hero-row: clamp(4rem, calc((100svh - 29rem) / 4), 4.875rem); --size-hero-chat: 18.75rem; --size-hero-overlap: 4rem; --size-lane: 5.25rem; --size-lane-bar: 3.5rem; --size-dot-cell: 3rem; --size-dot: 2rem; --size-figure-zero: 6rem; } }
-@media (min-width: 1280px) { :root { --size-dot-cell: 3.5rem; --size-dot: 2.75rem; --space-page: 2rem; --size-hero-h1: 4rem; --size-hero-row: clamp(4.25rem, calc((100svh - 25.75rem) / 6), 4.875rem); --size-hero-axis: 4rem; --size-hero-chat: 22.5rem; --size-hero-overlap: 4.75rem; } }
-@media (min-width: 1440px) { :root { --size-hero-h1: 4.75rem; --size-hero-axis: 4.5rem; --size-hero-chat: 25rem; --size-hero-overlap: 6rem; } }
+@media (min-width: 48rem) { :root { --space-page: 1.5rem; --size-header: 4rem; --size-window-bar: 2.75rem; --size-hero-h1: 3.5rem; --size-hero-row: 4.5rem; --size-hero-overlap: 5rem; } }
+@media (min-width: 64rem) { :root { --size-slot-cell: 5.5rem; --size-axis-col: 4.5rem; --size-hero-h1: 3.25rem; --size-hero-row: clamp(4rem, calc((100svh - 29rem) / 4), 4.875rem); --size-hero-chat: 18.75rem; --size-hero-overlap: 4rem; --size-lane: 5.25rem; --size-lane-bar: 3.5rem; --size-dot-cell: 3rem; --size-dot: 2rem; --size-figure-zero: 6rem; } }
+@media (min-width: 80rem) { :root { --size-dot-cell: 3.5rem; --size-dot: 2.75rem; --space-page: 2rem; --size-hero-h1: 4rem; --size-hero-row: clamp(4.25rem, calc((100svh - 25.75rem) / 6), 4.875rem); --size-hero-axis: 4rem; --size-hero-chat: 22.5rem; --size-hero-overlap: 4.75rem; } }
+@media (min-width: 90rem) { :root { --size-hero-h1: 4.75rem; --size-hero-axis: 4.5rem; --size-hero-chat: 25rem; --size-hero-overlap: 6rem; } }
 
 /* compact fixed scale for /demo and /clinic/*: put data-kind="app" on the route's root element */
 [data-kind='app'] {

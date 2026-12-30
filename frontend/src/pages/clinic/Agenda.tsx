@@ -102,7 +102,7 @@ export function Agenda() {
       </div>
 
       {view === 'day' && (
-        <div role="group" aria-label="Day" className="mt-3 grid grid-cols-6 gap-1 min-[360px]:gap-1.5 md:gap-2">
+        <div role="group" aria-label="Day" className="mt-3 grid grid-cols-6 gap-1 min-[22.5rem]:gap-1.5 md:gap-2">
           {days.map((d) => {
             const off = closedOn(d)
             const n = known ? data.week.find((w) => w.date === d)?.count ?? 0 : null
