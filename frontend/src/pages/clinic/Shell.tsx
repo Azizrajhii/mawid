@@ -95,7 +95,7 @@ function Live() {
 export function PageHead({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <header className="mb-3 lg:mb-4 lg:flex lg:min-h-11 lg:items-center lg:justify-between lg:gap-6">
-      <div className="flex items-center lg:contents">
+      <div className="flex flex-wrap items-center lg:contents">
         <h1 tabIndex={-1} className="type-display text-3xl">{title}</h1>
         <Link to="/how-it-works" aria-label="How it works" className="btn-icon ms-auto lg:hidden"><Info className="size-5" strokeWidth={1.75} aria-hidden /></Link>
         <ThemeToggle className="lg:hidden" />

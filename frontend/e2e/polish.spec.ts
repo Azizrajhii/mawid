@@ -180,3 +180,31 @@ test('the safety replies can be read, in both themes', async ({ page }) => {
     }
   }
 })
+
+test('at 200% text size no page scrolls sideways', async ({ page, context }) => {
+  await (await context.newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: 32 } }) // the browser's own setting
+  for (const path of ['/', '/demo', '/how-it-works', '/evaluation', '/clinic', '/clinic/agenda', '/clinic/patients', '/clinic/callbacks', '/clinic/settings']) {
+    await page.goto(path)
+    await page.waitForLoadState('networkidle')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(page.viewportSize()!.width)
+  }
+})
+
+test('an Arabic booking keeps the card at one height', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'on phones the panel follows its content')
+  await page.setViewportSize({ width: 1024, height: 768 })
+  await page.goto('/demo')
+  await page.getByLabel('Your message').fill('أريد موعدا لتنظيف الأسنان')
+  await page.getByLabel('Your message').press('Enter')
+  const cell = page.getByTestId('slots').last().getByRole('button').first()
+  await expect(cell).toBeEnabled()
+  const height = () => page.locator('.step-card').evaluate((e) => Math.round(e.getBoundingClientRect().height))
+  const start = await height()
+  await cell.click()
+  await page.locator('.panel-step').getByRole('button', { name: 'Sami Demo' }).click()
+  await expect(page.getByTestId('confirm-card')).toBeVisible()
+  expect(await height()).toBe(start)
+  await page.getByTestId('confirm-card').getByRole('button').first().click()
+  await expect(page.getByTestId('booked-card')).toBeVisible()
+  expect(await height()).toBe(start)
+})

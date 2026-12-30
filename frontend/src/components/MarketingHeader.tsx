@@ -39,8 +39,8 @@ export function MarketingHeader({ ctaShown = true }: { ctaShown?: boolean }) {
               <NavLink key={to} to={to} {...prefetch(chunk)} className={({ isActive }) => `inline-flex min-h-11 items-center underline-offset-8 hover:underline ${isActive ? 'underline decoration-2' : ''}`}>{label}</NavLink>
             ))}
           </nav>
-          <Link to="/demo" {...prefetch('demo')} data-shown={ctaShown || undefined} className="header-cta btn btn-primary btn-sm whitespace-nowrap max-md:ms-auto max-[359px]:hidden">Try the live demo</Link>
-          <ThemeToggle className="max-[359px]:ms-auto md:-ms-3" />
+          <Link to="/demo" {...prefetch('demo')} data-shown={ctaShown || undefined} className="header-cta btn btn-primary btn-sm whitespace-nowrap max-md:ms-auto max-[22.4375rem]:hidden">Try the live demo</Link>
+          <ThemeToggle className="max-[22.4375rem]:ms-auto md:-ms-3" />
           <button type="button" popoverTarget="site-menu" aria-expanded={open} aria-label="Menu" className="btn-icon md:hidden"><Menu className="size-5" strokeWidth={1.75} aria-hidden /></button>
         </div>
       </header>
