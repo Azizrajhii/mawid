@@ -1,7 +1,5 @@
 /* Hero: the headline, then one app window. Visits are placed by minutes, --s to --e, on rows of 30 minutes. */
 @layer components {
-  /* Laid out when the reader gets near: the first paint on a phone does not wait for them. */
-  main > .hero ~ section:not(.after-hours) { content-visibility: auto; contain-intrinsic-size: auto 50rem; }
 
   .hero { position: relative; z-index: 1; }
   .hero-text { padding-top: 1rem; }
@@ -119,7 +117,7 @@
   .step-number { position: absolute; inset-inline-start: 0; top: 0; display: grid; place-items: center; width: 2.875rem; height: 2.875rem; border-radius: var(--radius-control); background: var(--color-text); color: var(--color-bg); font-size: 2rem; }
   .step-text { min-height: 2.875rem; }
   .step-composer { display: flex; align-items: center; justify-content: space-between; min-height: 2.75rem; padding: 0.25rem 0.25rem 0.25rem 0.75rem; border-radius: var(--radius-control); box-shadow: inset 0 0 0 1px var(--color-border-strong); color: var(--color-text-muted); font-size: 0.875rem; }
-  @media (max-width: 1023px) { .step-text { order: -1; } .step-fragment { max-width: 27.5rem; } }
+  @media (max-width: 1023px) { .step-text { order: -1; } }
   @media (min-width: 1024px) {
     .steps { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 1.5rem; }
     .steps > li { grid-row: span 2; grid-template-rows: subgrid; gap: 0; padding: 0; }
@@ -140,7 +138,7 @@
   .feature[data-kind='danger'] { background: var(--color-danger-soft); border-color: transparent; color: var(--color-danger-ink); }
   .feature[data-kind='whatsapp'] { background: var(--color-wa-soft); border-color: transparent; color: var(--color-wa-ink); }
   .samples > div:nth-child(even) { flex-direction: row-reverse; }
-  .mini-lane { position: relative; height: 4.5rem; container-type: inline-size; background: linear-gradient(90deg, var(--color-border) 1px, transparent 1px) 0 0 / calc(100% / 6) 100%; border-block: 1px solid var(--color-border); }
+  .mini-lane { position: relative; flex: 1; min-height: 4.5rem; container-type: inline-size; background: linear-gradient(90deg, var(--color-border) 1px, transparent 1px) 0 0 / calc(100% / 6) 100%; border-block: 1px solid var(--color-border); }
   .mini-lane > * { position: absolute; inset-block: 0.5rem; width: calc(100% / 6 - 2px); display: grid; place-items: center; border-radius: var(--radius-block); }
   @media (min-width: 768px) { .feature { padding: 1.5rem; } }
 

@@ -218,8 +218,8 @@ function Features() {
             </div>
           </Feature>
           <Feature kind="move" Icon={ArrowRightLeft} className="lg:col-span-5" title="Moves and cancels too" body="The patient asks, checks the new time and confirms.">
-            <div>
-              <p className="flex items-center gap-4">
+            <div className="flex w-full flex-1 flex-col">
+              <p className="flex items-center gap-4 *:md:max-lg:text-5xl">
                 <span className="sr-only">Old time </span><s className="type-axis text-4xl text-text-muted">{own.start}</s>
                 <ArrowRight className="size-6 shrink-0" strokeWidth={1.75} aria-hidden />
                 <span className="sr-only">New time </span><span className="type-time text-4xl">{free.time}</span>
