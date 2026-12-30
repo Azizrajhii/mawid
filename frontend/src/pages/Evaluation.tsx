@@ -4,6 +4,7 @@ import { ExternalLink } from '../components/ExternalLink'
 import { FinalCta } from '../components/FinalCta'
 import { MarketingFooter } from '../components/MarketingFooter'
 import { MarketingHeader } from '../components/MarketingHeader'
+import { Message } from '../components/Message'
 import { Part } from '../components/Part'
 import data from '../data/evaluation.json'
 import replays from '../data/evaluation-examples.json'
@@ -124,8 +125,8 @@ function Example({ replay, open }: { replay: (typeof replays)[number]; open: boo
           return (
             <div key={i} className="turn">
               <div className="flex min-w-0 flex-col gap-3">
-                <div className="bubble bubble-patient !whitespace-normal text-lg leading-snug"><span className="sr-only">Patient: </span><p {...lang} className={font}>{turn.patient}</p>{translated(about.translation?.[i]?.[0])}</div>
-                <div className="bubble bubble-agent !whitespace-normal text-lg leading-snug"><span className="sr-only">Agent: </span><p {...lang} className={font}>{turn.text}</p>
+                <div className="bubble bubble-patient !whitespace-normal text-lg leading-snug"><span className="sr-only">Patient: </span><p {...lang} className={font}><Message text={turn.patient} /></p>{translated(about.translation?.[i]?.[0])}</div>
+                <div className="bubble bubble-agent !whitespace-normal text-lg leading-snug"><span className="sr-only">Agent: </span><p {...lang} className={font}><Message text={turn.text} /></p>
                   {slots.length > 0 && <ul {...lang} className="mt-3 flex flex-wrap gap-1.5">{slots.map((s) => <li key={s.id} className="type-dense rounded-(--radius-block) bg-surface px-2 py-1 text-xs text-text"><span>{s.day}</span> <b>{s.time}</b></li>)}</ul>}
                   {translated(about.translation?.[i]?.[1])}
                 </div>

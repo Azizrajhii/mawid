@@ -4,6 +4,7 @@ import type { Action, Card, Lang } from '../api'
 import { retry, send, type ChatMessage } from '../chatStore'
 import { count, longDate, tunisNow } from '../format'
 import { htmlLang, labels } from '../i18n'
+import { Message } from './Message'
 import { isEmergency, slotDate } from '../panelState'
 
 const MAX_CHARS = 600
@@ -76,7 +77,7 @@ export function Chat({ messages, pending, onShowSteps, children }: Props) {
         {messages.map((m) => {
           const enter = m.id > firstNew ? '' : undefined
           return m.role === 'user' ? (
-            <p key={m.id} dir="auto" lang={/[\u0600-\u06ff]/.test(m.text) ? 'ar' : undefined} data-question="" data-enter={enter} className="bubble bubble-patient">{m.text}</p>
+            <p key={m.id} dir="auto" lang={/[\u0600-\u06ff]/.test(m.text) ? 'ar' : undefined} data-question="" data-enter={enter} className="bubble bubble-patient"><Message text={m.text} /></p>
           ) : (
             <Answer key={m.id} message={m} enter={enter} active={m === last && !pending} onSend={say} onRetry={m === last ? () => { retry(); refocus() } : undefined} onShowSteps={onShowSteps} />
           )
@@ -157,7 +158,7 @@ function Reply({ message: m, enter, onRetry }: { message: ChatMessage; enter?: '
     return <p className="typing bubble bubble-agent flex h-11 items-center gap-1.5" aria-hidden>{[0, 1, 2].map((i) => <span key={i} className="size-1.5 rounded-full bg-text-muted" />)}</p>
   }
   // The safety check runs in code and writes these replies itself.
-  if (!m.trace.some((s) => s.name === 'safety_check')) return <p dir="auto" data-enter={enter} className="bubble bubble-agent">{m.text}</p>
+  if (!m.trace.some((s) => s.name === 'safety_check')) return <p dir="auto" data-enter={enter} className="bubble bubble-agent"><Message text={m.text} /></p>
   const emergency = isEmergency(m)
   const Icon = emergency ? HeartPulse : ShieldAlert
   return (
@@ -165,7 +166,7 @@ function Reply({ message: m, enter, onRetry }: { message: ChatMessage; enter?: '
       <Icon className="mt-0.5 size-5 shrink-0" strokeWidth={1.75} aria-hidden />
       <div>
         {emergency && <p aria-hidden className="type-time mb-2 text-4xl">190</p>}
-        <p dir="auto" className={emergency ? 'font-semibold' : ''}>{m.text.replace(/^⚠️\s*/, '')}</p>
+        <p dir="auto" className={emergency ? 'font-semibold' : ''}><Message text={m.text.replace(/^⚠️\s*/, '')} /></p>
         {m.text.includes('190') && <a href="tel:190" className={`btn mt-3 ${emergency ? 'btn-danger' : 'btn-secondary btn-sm'}`}><Phone className="size-5" strokeWidth={1.75} aria-hidden /> 190 (SAMU)</a>}
       </div>
     </div>
