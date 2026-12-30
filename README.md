@@ -4,7 +4,9 @@
 [![CI](https://github.com/Azizrajhii/mawid/actions/workflows/ci.yml/badge.svg)](https://github.com/Azizrajhii/mawid/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-![Mawid demo: a patient asks for a cleaning, picks a slot, confirms, and the booking appears in the clinic's dashboard](portfolio-assets/demo.gif)
+![Mawid demo: a patient books a teeth cleaning in four taps, and the visit appears, highlighted, in the clinic's dashboard](portfolio-assets/demo.gif)
+
+*Recorded on a local copy with sample data. The replies in the recording and in the screenshots come from the offline rules, not from the AI model.*
 
 **Patients write the way they talk. The agent checks the real agenda, books, moves or cancels the appointment, and the clinic sees it at once.**
 
@@ -14,10 +16,31 @@ The clinic in the demo, *Clinique Dentaire Nour El Ain*, is fictional. So are it
 
 - **Acts, not only answers.** It searches free slots, books, reschedules, cancels, and leaves call-back requests for the staff.
 - **Speaks four languages:** French, English, Arabic and Tunisian Derja ("n7eb détartrage ghodwa la3chiya").
-- **Two channels, one agent:** a web chat, and WhatsApp through the official Cloud API.
+- **Two channels, one agent:** a web chat, and WhatsApp through the official Cloud API. WhatsApp is built and tested with simulated messages, but it is not connected on the public demo.
 - **Answers from the clinic's data.** Prices, hours and policies come from one file. When the answer isn't there, it says so.
 - **Careful with health.** It gives no diagnosis and no medication advice. Pain gets the earliest emergency slot, and danger signs get "call 190 (SAMU)".
-- **Shows its work.** "How it works" lists the tools the agent used for each message.
+- **Gives the clinic its own side.** Dashboard, day and week agenda, patients with their history, call-backs to mark as done, and the data the agent answers from.
+- **Shows its work.** "What the agent did" lists the steps behind each reply.
+
+## The pages
+
+| Patient side: `/demo` | Clinic side: `/clinic` |
+|---|---|
+| ![A booked visit in the chat demo](portfolio-assets/02-demo-booked-desktop-light.jpg) | ![The same booking, highlighted in the clinic dashboard](portfolio-assets/03-clinic-desktop-light.jpg) |
+
+| Route | What it shows |
+|---|---|
+| `/` | What Mawid does, for a clinic owner |
+| `/demo` | Book, move or cancel a visit as a patient |
+| `/clinic` | Today, the week by channel, latest bookings, call-backs. Your own booking is highlighted |
+| `/clinic/agenda` | Day and week agenda of the three practitioners |
+| `/clinic/patients` | Masked patient list, search, filters, visit history |
+| `/clinic/callbacks` | Requests the agent passed on to the staff: mark as done, undo |
+| `/clinic/settings` | Hours, holidays, services, prices and FAQ, read-only |
+| `/how-it-works` | What the AI does and what the code controls |
+| `/evaluation` | The 40 test conversations, including what failed first |
+
+All screenshots, on desktop and phone, are in [portfolio-assets/](portfolio-assets).
 
 ## How it works
 
@@ -46,6 +69,24 @@ The model understands the request and picks the tools. **The code decides what i
 - **Dates are resolved in code.** "Lundi prochain", "ba3d ghodwa" and "next week in the morning" become real dates in the clinic's timezone.
 - **It survives an outage.** If the AI model is down or rate-limited, simple offline rules take over and visitors can still book.
 
+### API
+
+| Endpoint | Use |
+|---|---|
+| `POST /api/chat` | One patient message, answered as a stream of events |
+| `GET /api/dashboard`, `GET /api/dashboard/stream` | Agenda, counts and latest bookings; a signal when something changes |
+| `GET /api/patients`, `GET /api/patients/{ref}` | Masked patients and their visits |
+| `GET /api/callbacks`, `POST /api/callbacks/{id}/done` or `/undo` | Call-backs for the staff |
+| `GET /api/clinic` | The clinic data the agent may answer from |
+| `GET /api/appointments/{id}.ics` | Calendar file |
+| `GET /api/cron/reset` | Nightly reset, with a secret |
+| `GET /api/health` | Status |
+| `GET` and `POST /webhooks/whatsapp` | WhatsApp Cloud API |
+
+### Data
+
+`appointments` and `slot_locks` hold the agenda, `conversations` and `messages` the chats, `tasks` the call-back requests. The clinic pages added two tables: `appointment_moves` (where a moved visit was before) and `task_done` (call-backs marked as done). `whatsapp_events`, `rate_hits` and `demo_state` are technical. The tables are created automatically, and the demo is wiped every night.
+
 The reasons behind each choice are in [DECISIONS.md](DECISIONS.md).
 
 ## Results
@@ -64,7 +105,9 @@ Measured with the real model on 40 scripted conversations (109 patient messages)
 
 These scenarios were written for this project and helped improve it: the first run scored 38 / 40, and reading the transcripts revealed a wrong answer that the checks had missed ([details](DECISIONS.md#phase-7-evaluation)). They prove the rules hold, not how the agent does with patients it has never seen.
 
-Lighthouse on the local production build: 100 for performance and 100 for accessibility, on mobile and desktop.
+The `/evaluation` page shows these figures with the first run and four of the conversations.
+
+Lighthouse, mobile, local production build, default throttling, median of 3 runs: performance 99 for `/` and 94 for `/demo`, accessibility 100 for both.
 
 ## Stack
 
@@ -73,7 +116,7 @@ Lighthouse on the local production build: 100 for performance and 100 for access
 | API | Python 3.12, FastAPI, Server-Sent Events |
 | Agent | Gemini `gemini-3.5-flash-lite` with function calling, behind an `LLMProvider` interface |
 | Data | SQLAlchemy 2: SQLite locally, Postgres in production |
-| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4 |
+| Frontend | React 19, React Router 8, TypeScript, Vite, Tailwind CSS 4 |
 | Tests | pytest on SQLite and Postgres, Playwright on desktop and mobile |
 | Hosting | Vercel and Neon, free plans |
 
@@ -94,11 +137,15 @@ cd ..\backend
 
 For hot reload on the page, run `npm run dev` in `frontend/` while the server is running.
 
+**Tests:** 261 backend tests, and 40 browser runs (20 scenarios, each on desktop and on a phone). They use the offline rules and their own local database: no key, no network.
+
 ```powershell
 cd backend;  .venv\Scripts\python -m pytest
-cd frontend; npx playwright install chromium; npx playwright test
+cd frontend; npm run build; npx playwright install chromium; npx playwright test
 cd ..;       backend\.venv\Scripts\python eval\run_eval.py          # 40 conversations with the real model
 ```
+
+To take the screenshots and the recording again, start the server with an empty local database, `LLM_PROVIDER=fake` and `MAWID_NOW=2027-01-13T10:20:00`, then in `frontend/` run `node scripts/screenshots.mjs` or `node scripts/demo-gif.mjs`.
 
 ## Deploy
 
@@ -114,11 +161,11 @@ The agent fits any business that takes appointments: a salon, a garage, a law fi
 3. Set `DEMO_MODE=0`, so bookings are kept.
 4. Rewrite the scenarios in `eval/scenarios.jsonl` for your services, and run the evaluation before going live.
 
-Before real use you also need a login for the dashboard, which is public here because it is a demo. To use an existing calendar (Google Calendar, a clinic system), replace the functions in `scheduling.py`.
+Before real use you also need a login for the clinic pages, which are public here because it is a demo. To use an existing calendar (Google Calendar, a clinic system), replace the functions in `scheduling.py`.
 
 ## Limitations
 
-- It is a demo: no staff login, no reminders, one clinic.
+- It is a demo: no staff login, no reminders, one clinic. Anyone can mark a call-back as done, or undo it, until the nightly reset.
 - On the web, a patient finds a booking only from the browser that made it. On WhatsApp, the phone number is enough.
 - The Gemini free tier allows 15 requests a minute. A booking takes about 2.
 - Religious holidays depend on the moon: their 2027 dates are estimates.

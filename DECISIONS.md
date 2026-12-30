@@ -27,6 +27,8 @@ Short record of the choices made while building Mawid unattended.
 - **Live updates:** the SSE stream only carries a version number, so it needs no session and holds no personal data. The page then reloads `/api/dashboard`. On Vercel the page polls instead, because a stream per visitor would use up function time.
 
 ## Phase 5: frontend
+The look, the fonts and the "no router" choice below were replaced in v3 (last section).
+
 - **Design v2 (December 2026):** clinic teal on cool greys, with DM Sans, Manrope and DM Mono served from the site itself. No doodle background, so the chat doesn't look like WhatsApp. In the agenda, colour means the booking channel, and the channel is also written on each visit.
 - **The safety notices read the real trace.** A reply is styled as a safety notice only when the `safety_check` step ran. The page shows what the server sent and adds nothing but a "190 (SAMU)" call button.
 - **The interface is in English** for Upwork clients. The cards inside the conversation follow the patient's language.
@@ -63,3 +65,15 @@ Short record of the choices made while building Mawid unattended.
 ## Phase 11: continuous integration
 - **The first CI run found a real bug.** On a phone, an afternoon booking stayed off screen when the agenda opened. The tests pick random slots, so local runs had missed it. It is fixed, and a test now always books a late slot.
 - **Browser tests run one at a time.** In parallel, two tests could want the same slot. That race has its own backend test.
+
+## Version 3: nine pages, two sides
+- **New tables only.** `appointment_moves` and `task_done` were added; no existing table was altered. The Vercel preview and production share one Neon database, and `create_all` creates missing tables but never changes existing ones. So the old and the new version can run on the same data. Neither table has a foreign key, or the old version's nightly reset would fail.
+- **A move is recorded by a database event,** in the same transaction as the move. A refused move leaves nothing, and the agent code did not change.
+- **A patient is a browser session plus a phone number.** Visitors of the demo all type the same phone number, so the phone alone would merge strangers. A real clinic would group by a verified number.
+- **Masking happens on the server.** Names become "S••• D•••" and phones "+216 •• ••• •••" before the data leaves the API. The public reference of a patient (P-…) is a keyed hash, so a phone number can't be guessed back from it.
+- **Your own booking is unmasked only in your own browser,** and it is the only thing drawn in yellow. The link `/clinic?booking=…` opened elsewhere says that the booking can't be shown.
+- **"Mark as done" is public,** with an undo, until the nightly reset. A login would hide the feature from the visitors it is meant for. The endpoint has its own rate limit and can only set or clear "done". A real clinic needs a login.
+- **A router, now that there are nine addresses.** Every page has its own link and title. Each part loads on demand, so the landing page downloads no chat or clinic code.
+- **The pictures on the landing page are real output.** The hero agenda is captured from a local conversation with the offline rules (`capture_hero.py`), and the evaluation page reads the exported report. Nothing is typed by hand.
+- **One font, cut to the letters in use.** Archivo went from 103 to 37 kB with `subset_font.py`. The full files stay as a fallback and load only when a visitor types another letter. A new interface language needs its letters added there.
+- **Screenshots use the offline rules and a frozen clock.** They can be taken again at any time, at no cost, and look the same. They show the interface, not the quality of the AI: that is what the evaluation is for.
