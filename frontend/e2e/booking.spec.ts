@@ -77,6 +77,7 @@ test('a failed message can be sent again, with the tapped slot', async ({ page }
   await page.getByTestId('slots').getByRole('button').first().click()
   const failure = page.getByRole('log').getByText('No connection to the assistant')
   await expect(failure).toBeVisible()
+  await expect(page.locator('.spinner, .stage [aria-busy]')).toHaveCount(0) // stopped, not still waiting
   await page.getByRole('button', { name: 'Try again' }).click()
   await expect(page.getByRole('button', { name: 'Sami Demo, 20 123 456' })).toBeVisible()
   await expect(failure).toHaveCount(0)

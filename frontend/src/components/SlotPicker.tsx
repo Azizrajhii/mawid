@@ -1,14 +1,14 @@
 import { useState } from 'react'
-import { Check, LoaderCircle } from 'lucide-react'
+import { LoaderCircle } from 'lucide-react'
 import type { Action, Lang, SlotOption } from '../api'
 import { localDate } from '../format'
 import { dateLocale, labels } from '../i18n'
 import { slotDate } from '../panelState'
 
-interface Props { service: string; slots: SlotOption[]; lang: Lang; active: boolean; tapped?: string; onSend: (text: string, action?: Action) => void }
+interface Props { service: string; slots: SlotOption[]; lang: Lang; active: boolean; busy: boolean; tapped?: string; onSend: (text: string, action?: Action) => void }
 
 /** Only the times the agent offered. Phones: day chips and one day at a time (CSS only). From 1024: every day side by side. */
-export function SlotPicker({ service, slots, lang, active, tapped, onSend }: Props) {
+export function SlotPicker({ service, slots, lang, active, busy, tapped, onSend }: Props) {
   const t = labels[lang]
   const days = [...new Set(slots.map((s) => slotDate(s.id)))].sort()
   const people = new Set(slots.map((s) => s.practitioner))
@@ -43,11 +43,11 @@ export function SlotPicker({ service, slots, lang, active, tapped, onSend }: Pro
                 {own.map((s) => {
                   const picked = s.id === tapped
                   return (
-                    <button key={s.id} type="button" className={`time-cell ${own.length > 2 ? 'max-lg:!min-h-16' : ''}`} disabled={!active} data-picked={picked ? '' : undefined} aria-busy={picked || undefined}
+                    <button key={s.id} type="button" className={`time-cell ${own.length > 2 ? 'max-lg:!min-h-16' : ''}`} disabled={!active} data-picked={picked ? '' : undefined} aria-busy={(picked && busy) || undefined}
                       aria-label={`${s.time}, ${s.day}, ${s.practitioner}`} onClick={() => onSend(`${s.day}, ${s.time}`, { type: 'pick', slot_id: s.id })}>
                       <bdi className="type-time text-3xl lg:text-4xl">{s.time}</bdi>
                       {people.size > 1 && <span className="type-dense max-w-full truncate text-2xs">{s.practitioner}</span>}
-                      <span aria-hidden className="mark">{picked && (active ? <Check className="size-4" /> : <LoaderCircle className="spinner size-4" />)}</span>
+                      <span aria-hidden className="mark">{picked && busy && <LoaderCircle className="spinner size-4" />}</span>
                     </button>
                   )
                 })}

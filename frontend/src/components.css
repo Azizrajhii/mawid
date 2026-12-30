@@ -1,8 +1,6 @@
 /* Shared recipes. In the components layer, so a utility on the element still wins. */
 @layer base {
   html { background: var(--color-bg); -webkit-text-size-adjust: 100%; }
-  /* The page keeps its width when a sheet locks its scroll. */
-  html:has(.clinic) { scrollbar-gutter: stable; }
   html:has(dialog[open]) { overflow: hidden; }
   body { background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: var(--step-0); line-height: var(--leading-body); font-variant-numeric: tabular-nums; }
   [data-kind='app'] { font-size: var(--step-0); line-height: 1.45; }
@@ -93,6 +91,7 @@
   button.visit[data-mine]:focus-visible { box-shadow: inset 0 0 0 3px var(--color-focus-on-own); }
 
   .off-hours { background: repeating-linear-gradient(135deg, var(--color-off) 0 6px, var(--color-off-stripe) 6px 10px); }
+  .visit-label { display: none; } /* only the tall start screen of /demo has room for it */
   .strip { --lane: 3.75rem; --bar: calc(var(--lane) - 2rem); }
   .lane { position: relative; container-type: inline-size; }
 

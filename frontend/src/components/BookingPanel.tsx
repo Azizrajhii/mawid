@@ -16,7 +16,7 @@ interface Props {
 
 /** The conversation holds the words; this panel holds the one next step, always in the same place. */
 export function BookingPanel({ panel, strip, onSend }: Props) {
-  const { step, message, quick, active, tapped } = panel
+  const { step, message, quick, active, busy, tapped } = panel
   const lang = message?.lang ?? 'en'
   const t = labels[lang]
   const key = message?.id ?? 0
@@ -30,6 +30,8 @@ export function BookingPanel({ panel, strip, onSend }: Props) {
   )
 
   const booked = step.name === 'booked'
+  const start = step.name === 'start'
+  const [opened] = useState(start)
   useEffect(() => { if (booked) void chunks.clinic().catch(() => {}) }, [booked]) // the next tap most likely goes there
 
   let body: ReactNode
@@ -38,8 +40,10 @@ export function BookingPanel({ panel, strip, onSend }: Props) {
     case 'start':
       body = (
         <div role="group" aria-label="Suggestions" className="flex flex-wrap gap-2 lg:gap-3">
-          <button type="button" disabled={!active} onClick={() => onSend(quick[0])} className="btn btn-primary btn-lg w-full lg:min-h-22 lg:text-xl">{quick[0]}</button>
-          {quick.slice(1).map((q) => <button key={q} type="button" dir="auto" lang={q.startsWith('9') ? 'aeb-Latn' : 'fr'} disabled={!active} onClick={() => onSend(q)} className="btn btn-secondary btn-sm type-dense grow lg:min-h-13 lg:text-lg">{q}</button>)}
+          <button type="button" disabled={!active} onClick={() => onSend(quick[0])} className="btn btn-primary btn-lg w-full lg:min-h-15 lg:w-96 lg:text-xl">{quick[0]}</button>
+          <div className="flex flex-wrap gap-2 max-lg:contents lg:w-full lg:gap-3">
+            {quick.slice(1).map((q) => <button key={q} type="button" dir="auto" lang={q.startsWith('9') ? 'aeb-Latn' : 'fr'} disabled={!active} onClick={() => onSend(q)} className="btn btn-secondary btn-sm type-dense max-lg:grow lg:text-base">{q}</button>)}
+          </div>
         </div>
       )
       break
@@ -50,7 +54,7 @@ export function BookingPanel({ panel, strip, onSend }: Props) {
       body = <p className="text-text-muted max-lg:hidden lg:text-lg">{t.safetyFirst}</p>
       break
     case 'slots':
-      body = <><SlotPicker key={key} service={step.card.service} slots={step.card.slots} lang={lang} active={active} tapped={tapped} onSend={onSend} />{quick.length > 0 && <div className="mt-3">{chips(quick)}</div>}</>
+      body = <><SlotPicker key={key} service={step.card.service} slots={step.card.slots} lang={lang} active={active} busy={busy} tapped={tapped} onSend={onSend} />{quick.length > 0 && <div className="mt-3">{chips(quick)}</div>}</>
       break
     case 'name':
       body = (
@@ -122,10 +126,10 @@ export function BookingPanel({ panel, strip, onSend }: Props) {
   }
 
   return (
-    <section aria-label="Your next step" className="stage" data-empty={step.name === 'emergency' || undefined} data-booked={booked || undefined}>
-      <div key={key} className="panel-step" data-step={step.name} aria-busy={!active || undefined} {...attributes}>
+    <section aria-label="Your next step" className="stage" data-start={start || undefined} data-moved={(opened && !start) || undefined} data-empty={step.name === 'emergency' || undefined} data-booked={booked || undefined}>
+      <div key={key} className="panel-step" data-step={step.name} aria-busy={busy || undefined} {...attributes}>
         {body}
-        {!active && step.name !== 'slots' && <LoaderCircle aria-hidden className="spinner absolute end-4 top-3 size-4 text-text-muted lg:end-8 lg:top-6" />}
+        {busy && step.name !== 'slots' && <LoaderCircle aria-hidden className="spinner absolute end-4 top-3 size-4 text-text-muted lg:end-8 lg:top-6" />}
       </div>
       {strip}
       {actions && <div key={`${key}-actions`} className="panel-step panel-actions" data-step="actions" {...attributes}>{actions}</div>}

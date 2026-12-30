@@ -7,10 +7,14 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     const el = dialog.current!
+    const root = document.documentElement
     if (open && !el.open) {
+      // The sheet locks the page scroll (components.css): a page with a scrollbar keeps its width.
+      if (innerWidth > root.clientWidth) root.style.setProperty('scrollbar-gutter', 'stable')
       el.showModal()
       heading.current?.focus({ preventScroll: true })
     } else if (!open && el.open) el.close()
+    return () => void root.style.removeProperty('scrollbar-gutter')
   }, [open])
 
   return (

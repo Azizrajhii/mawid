@@ -30,6 +30,17 @@
     .stage > .stage-strip { order: 2; margin: auto 0 0; padding: 1rem 2rem 1.25rem; }
     /* Tall screens: the day takes the room the panel leaves. */
     .stage .strip { --lane: clamp(3.75rem, (100dvh - 40rem) / 3, 7rem); }
+    /* Before the first step the day fills the screen, right under the start buttons. It goes to its compact place once, when a step arrives. */
+    .stage[data-start] > .stage-strip { display: flex; flex: 1 0 auto; flex-direction: column; margin: 0; padding-top: 1.75rem; }
+    .stage[data-start] .strip { --lane: auto; --bar: calc(100% - 1.5rem); display: flex; flex: 1; flex-direction: column; }
+    .stage[data-start] .strip-row { flex: 1 0 3.75rem; max-height: 20rem; }
+    .stage[data-start] .strip [data-testid='my-visit'] { height: calc(100% - 0.375rem); }
+    .stage[data-start] .visit { container-type: inline-size; }
+    .stage[data-start] .visit-label { padding: 0.25rem; font-size: 0.75rem; line-height: 1rem; white-space: nowrap; }
+    .stage[data-start] .visit-label > span { display: none; }
+    @container (min-width: 1.75rem) { .stage[data-start] .visit-label { display: block; } }
+    @container (min-width: 3.25rem) { .stage[data-start] .visit-label > span { display: block; } }
+    @media (prefers-reduced-motion: no-preference) { .stage[data-moved] > .stage-strip { animation: m-appear var(--dur) var(--ease-out) both; } }
   }
   @media (min-width: 1280px) { .demo-main { grid-template-columns: 30rem minmax(0, 1fr); } .demo-bar { padding-inline: 2rem 1.5rem; } }
 }
