@@ -13,7 +13,7 @@
   .tab[aria-current='page'] .tab-icon { background: var(--color-primary-soft); color: var(--color-on-primary-soft); }
   .tab:focus-visible { outline-offset: -3px; }
 
-  .your-booking { display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 0.25rem 1rem; min-height: 7rem; padding: 0.75rem 1rem; border-radius: var(--radius-surface); font-size: 1rem; }
+  .your-booking { display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 0.25rem 1rem; min-height: 8.375rem; padding: 0.75rem 1rem; border-radius: var(--radius-surface); font-size: 1rem; }
   .own-button { display: inline-flex; align-items: center; min-height: var(--size-touch); padding-inline: 1rem; border-radius: var(--radius-control); background: var(--color-on-own); color: var(--color-own); font-size: 0.875rem; font-weight: 600; }
   .own-button:hover { box-shadow: inset 0 0 0 2px var(--color-own); }
   .own-button:active { box-shadow: inset 0 0 0 3px var(--color-own); }
@@ -66,9 +66,10 @@
   .grid-hour::after { content: ''; position: absolute; inset-inline: var(--axis) 0; top: 50%; border-top: 1px dotted var(--color-border); }
   .grid-col { position: relative; min-width: 0; border-inline-start: 1px solid var(--color-border); }
   .grid-item { inset-inline: 0; }
-  .grid-visit { inset-inline: 2px; height: calc((var(--e) - var(--s)) * var(--scale) - 2px); margin-top: 1px; scroll-margin-block: 7rem; }
-  .grid-now { inset-inline: var(--axis) 0; z-index: 5; height: 0; border-top: 2px solid var(--color-text); pointer-events: none; }
-  .grid-now::before { content: ''; position: absolute; inset-inline-start: -4px; top: -5px; width: 8px; height: 8px; border-radius: 50%; background: var(--color-text); }
+  /* Over the current-time line, which would strike out the text; the line's dot stays on top. */
+  .grid-visit { z-index: 1; inset-inline: 2px; height: calc((var(--e) - var(--s)) * var(--scale) - 2px); margin-top: 1px; scroll-margin-block: 7rem; }
+  .grid-now { inset-inline: var(--axis) 0; height: 0; border-top: 2px solid var(--color-text); pointer-events: none; }
+  .grid-now::before { content: ''; position: absolute; z-index: 2; inset-inline-start: -4px; top: -5px; width: 8px; height: 8px; border-radius: 50%; background: var(--color-text); }
   @media (min-width: 768px) { .day-grid-body { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (min-width: 1024px) { .grid-hour { padding: 0.5rem 0 0 0.75rem; font-size: 1.5rem; } }
 

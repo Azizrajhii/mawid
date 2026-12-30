@@ -5,7 +5,7 @@ import { count, dayDate, dayNumber, longDate, shortName, weekdayShort } from '..
 import { at, LaneBase } from './Lane'
 
 /** Six days by three practitioners, in the same directions as the day view, so the week fits a phone. */
-export function WeekGrid({ data, days, known }: { data: DashboardData; days: string[]; known: boolean }) {
+export function WeekGrid({ data, days, known }: { data: Pick<DashboardData, 'today' | 'practitioners' | 'appointments'>; days: string[]; known: boolean }) {
   return (
     <table className="week-grid">
       <thead>
@@ -24,7 +24,7 @@ export function WeekGrid({ data, days, known }: { data: DashboardData; days: str
                 const own = visits.filter((v) => v.mine)
                 return (
                   <td key={p.id}>
-                    <Link to={`/clinic/agenda?day=${day}&with=${p.id}`} preventScrollReset aria-label={`${longDate(day)}, ${p.name}, ${count(visits.length, 'visit')}${own.length ? `, yours at ${own.map((v) => v.start).join(', ')}` : ''}`} className="week-cell">
+                    <Link to={`/clinic/agenda?day=${day}&with=${p.id}`} preventScrollReset aria-label={`${longDate(day)}, ${p.name}${known ? `, ${count(visits.length, 'visit')}` : ''}${own.length ? `, yours at ${own.map((v) => v.start).join(', ')}` : ''}`} className="week-cell">
                       <span className="lane block h-6 md:h-10">
                         {known && <LaneBase windows={windows} />}
                         {visits.map((v) => <span key={v.ref} data-channel={v.channel} data-mine={v.mine ? '' : undefined} className={`visit absolute inset-y-0 !min-w-[3px] !rounded-[3px] data-mine:z-10 data-mine:!min-w-2 ${v.mine ? '' : '!border-s-2'}`} style={at(v.start, v.end)} />)}

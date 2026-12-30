@@ -37,7 +37,7 @@ export function DayGrid({ day, practitioners, visits, known, now, chosen, arrive
           const windows = p.windows[day] ?? []
           const edges = [open, ...windows.flat().map(minutes), close]
           return (
-            <ul key={p.id} aria-label={`${p.name}, ${count(own.length, 'visit')}`} className={`grid-col ${p.id === chosen ? '' : 'max-md:hidden'}`}>
+            <ul key={p.id} aria-label={known ? `${p.name}, ${count(own.length, 'visit')}` : p.name} className={`grid-col ${p.id === chosen ? '' : 'max-md:hidden'}`}>
               {known && edges.map((edge, i) => i % 2 === 0 && edges[i + 1] > edge && (
                 <li key={`off-${edge}`} className="grid-item off-hours type-dense p-2 text-2xs" style={range(edge, edges[i + 1])}>
                   {!windows.length ? `Not working on ${weekday(day)}s` : edges[i + 1] - edge < 40 ? '' : i === 0 ? `Starts at ${windows[0][0]}` : i === edges.length - 2 ? 'Finished' : 'Lunch'}

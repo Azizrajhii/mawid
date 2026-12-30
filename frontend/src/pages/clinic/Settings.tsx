@@ -28,7 +28,7 @@ export function Settings() {
     <>
       <PageHead title="Settings" />
       <p className="type-display max-w-[22ch] text-4xl">The agent only answers from this data.</p>
-      <p className="mt-3 max-w-[65ch] text-text-muted">Read-only on this demo. {clinic?.notice}</p>
+      <p className="mt-3 min-h-[2lh] max-w-[65ch] text-text-muted">Read-only on this demo. {clinic?.notice}</p>
       <nav aria-label="Sections" className="mt-5 flex flex-wrap gap-2">
         {SECTIONS.map(([id, label]) => <a key={id} href={`#${id}`} className="btn btn-secondary btn-sm type-dense" onClick={(e) => {
           e.preventDefault()
@@ -37,12 +37,11 @@ export function Settings() {
           heading?.focus({ preventScroll: true })
         }}>{label}</a>)}
       </nav>
-      {failed ? <LoadFailed title="The clinic data could not be loaded" onRetry={load} /> : (
+      {failed ? <LoadFailed title="The clinic data could not be loaded" onRetry={load} /> : !clinic ? <p className="sr-only">Loading clinic data</p> : (
         <div className="mt-10 grid gap-14">
-          {!clinic && <p className="sr-only">Loading clinic data</p>}
-          <Section id="hours" title="Opening hours">{clinic && <Hours clinic={clinic} />}</Section>
-          <Section id="holidays" title="Holidays">{clinic && <Holidays clinic={clinic} today={live?.today} />}</Section>
-          <Section id="team" title="Practitioners">{clinic && (
+          <Section id="hours" title="Opening hours"><Hours clinic={clinic} /></Section>
+          <Section id="holidays" title="Holidays"><Holidays clinic={clinic} today={live?.today} /></Section>
+          <Section id="team" title="Practitioners">
             <ul className="border-t border-border">
               {clinic.practitioners.map((p) => (
                 <li key={p.id} className="grid gap-x-6 gap-y-1 border-b border-border py-3 md:grid-cols-[14rem_1fr]">
@@ -51,16 +50,16 @@ export function Settings() {
                 </li>
               ))}
             </ul>
-          )}</Section>
-          <Section id="services" title="Services">{clinic && <Services clinic={clinic} />}</Section>
-          <Section id="info" title="Clinic information">{clinic && (
+          </Section>
+          <Section id="services" title="Services"><Services clinic={clinic} /></Section>
+          <Section id="info" title="Clinic information">
             <dl className="border-t border-border">
               {[...INFO.map(([key, label]) => [label, clinic.info[key].en]), ['WhatsApp', whatsapp ? 'Connected' : 'Built and tested, not connected on this public demo']].map(([label, text]) => (
                 <div key={label} className="grid gap-x-6 border-b border-border py-3 md:grid-cols-[14rem_1fr]"><dt className="font-semibold">{label}</dt><dd className="max-w-[65ch]">{text}</dd></div>
               ))}
             </dl>
-          )}</Section>
-          <Section id="faq" title="Questions patients ask">{clinic && (
+          </Section>
+          <Section id="faq" title="Questions patients ask">
             <div className="border-t border-border">
               {clinic.faq.map((f) => (
                 <details key={f.q.en} className="group border-b border-border">
@@ -69,7 +68,7 @@ export function Settings() {
                 </details>
               ))}
             </div>
-          )}</Section>
+          </Section>
         </div>
       )}
     </>

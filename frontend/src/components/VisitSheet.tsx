@@ -22,7 +22,7 @@ export function VisitSheet({ visit, practitioners, onClose }: { visit: Visit | u
           <dl className="mt-5 grid grid-cols-[7rem_1fr] [&>*]:border-t [&>*]:border-border [&>*]:py-2.5 [&>dt]:text-text-muted">
             <dt>Practitioner</dt><dd>{practitioners.find((p) => p.id === v.practitioner_id)?.name}</dd>
             <dt>Booked by</dt><dd><ChannelMark channel={v.channel} /></dd>
-            <dt>Patient</dt><dd><Link to={`/clinic/patients?patient=${v.patient_ref}`} className="link">{v.patient}, {v.patient_ref}</Link></dd>
+            <dt>Patient</dt><dd><Link to={`/clinic/patients?patient=${v.patient_ref}`} className="link link-row -my-3 break-words">{v.patient}, {v.patient_ref}</Link></dd>
             <dt>Status</dt><dd>{v.status === 'booked' ? 'Booked' : 'Cancelled'}</dd>
           </dl>
           <h3 className="mb-3 mt-6 text-lg font-semibold">History</h3>

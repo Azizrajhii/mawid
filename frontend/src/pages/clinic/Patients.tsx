@@ -15,7 +15,7 @@ const PAGE = 50
 const SHOW: Record<string, { label: string; test: (p: Patient) => boolean }> = {
   all: { label: 'Everyone', test: () => true },
   next: { label: 'Has a next visit', test: (p) => p.next !== null },
-  returning: { label: 'Returning (2 or more visits)', test: (p) => p.visits >= 2 },
+  returning: { label: 'Returning', test: (p) => p.visits >= 2 },
   cancelled: { label: 'Has cancelled', test: (p) => p.cancelled > 0 },
 }
 /** Case, accents, spaces and mask dots do not matter: "sd" finds "S••• D•••". */
@@ -102,7 +102,7 @@ export function Patients() {
                   <td className="max-lg:hidden"><ChannelMark channel={p.channel} /></td>
                   <td className="num type-time text-xl">{p.visits}</td>
                 </tr>
-              )) : Array.from({ length: 8 }, (_, i) => <tr key={i}><td colSpan={6} className="h-14" /></tr>)}
+              )) : Array.from({ length: 8 }, (_, i) => <tr key={i}><td className="h-14" /><td className="max-lg:hidden" /><td className="max-lg:hidden" /><td /><td className="max-lg:hidden" /><td /></tr>)}
             </tbody>
           </table>
           {found.length > limit && <button type="button" className="btn btn-secondary btn-sm mt-4 max-md:w-full" onClick={more}>Show 50 more</button>}
@@ -120,7 +120,7 @@ function When({ at }: { at: { date: string; start: string; service: string } }) 
 function Select({ label, value, onChange, options }: { label: string; value: string; onChange: (value: string) => void; options: [string, string][] }) {
   return (
     <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="field truncate !text-base max-lg:!text-lg">
-      {options.map(([id, text]) => <option key={id} value={id}>{label}: {text}</option>)}
+      {options.map(([id, text]) => <option key={id} value={id}>{id === 'all' ? `${label}: ${text}` : text}</option>)}
     </select>
   )
 }

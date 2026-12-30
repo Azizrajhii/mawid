@@ -1,8 +1,8 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useSearchParams } from 'react-router'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { announce } from '../../announce'
-import { closedOn, closedText, nextOpening } from '../../calendar'
+import { closedOn, closedText, emptyWeek, nextOpening } from '../../calendar'
 import { CHANNEL_IDS } from '../../channels'
 import { refresh, useClinic } from '../../clinicStore'
 import { DayGrid } from '../../components/DayGrid'
@@ -23,18 +23,22 @@ export function Agenda() {
   const booking = params.get('booking') ?? undefined
   const dayParam = params.get('day')
   const sheet = useSheet('visit')
-  const { data, loaded, failed, arrived } = useClinic({ day: isDate(dayParam) ? dayParam : undefined, booking })
-  const today = data?.today
-  const day = isDate(dayParam) ? dayParam : data?.day
+  const asked = isDate(dayParam) ? dayParam : undefined
+  const { data: real, loaded, failed, arrived } = useClinic({ day: asked, booking })
+  // Until the server answers, the same page with an empty grid.
+  const empty = useMemo(() => emptyWeek(asked), [asked])
+  const data = real ?? empty
+  const { today } = data
+  const day = asked ?? data.day
 
-  const known = !!data && !!day && data.week.some((d) => d.date === monday(day))
+  const known = !!real && real.week.some((d) => d.date === monday(day))
   const answered = known && loaded.booking === booking
   const visits = known ? data.appointments.filter((v) => v.date === day) : []
-  const visit = sheet.value ? data?.appointments.find((v) => v.ref === sheet.value) ?? data?.latest.find((v) => v.ref === sheet.value) : undefined
+  const visit = sheet.value ? data.appointments.find((v) => v.ref === sheet.value) ?? data.latest.find((v) => v.ref === sheet.value) : undefined
   const target = visit?.ref ?? (booking && answered && data.highlight?.status === 'booked' && data.highlight.date === day ? data.highlight.ref : undefined)
-  const targetDoctor = data?.appointments.find((v) => v.ref === target)?.practitioner_id
+  const targetDoctor = data.appointments.find((v) => v.ref === target)?.practitioner_id
   const working = known ? data.practitioners.find((p) => p.windows[day]?.length)?.id : undefined
-  const chosen = data?.practitioners.find((p) => p.id === params.get('with'))?.id ?? targetDoctor ?? working ?? 'amel'
+  const chosen = data.practitioners.find((p) => p.id === params.get('with'))?.id ?? targetDoctor ?? working ?? 'amel'
 
   /** Moving around replaces the address: Back leaves the agenda. */
   const go = (change: Record<string, string | null>) => setParams((p) => {
@@ -45,16 +49,17 @@ export function Agenda() {
 
   // The grid slides a little in the direction of travel. Never on the first view or on a live update.
   const plot = useRef<HTMLDivElement>(null)
-  const shown = useRef({ day, view })
+  const shown = useRef({ day: real ? day : undefined, view })
   useLayoutEffect(() => {
     const before = shown.current
+    if (!real) return
     shown.current = { day, view }
-    if (before.day && day && (before.day !== day || before.view !== view)) swapIn(plot.current, day < before.day ? -1 : 1)
-  }, [day, view])
+    if (before.day && (before.day !== day || before.view !== view)) swapIn(plot.current, day < before.day ? -1 : 1)
+  }, [day, view, real])
 
-  const closed = day ? closedOn(day) : null
-  const said = useRef(day)
-  const sentence = day && known ? `${longDate(day)}, ${closed ? 'closed' : count(visits.length, 'visit')}` : ''
+  const closed = closedOn(day)
+  const said = useRef(real ? day : undefined)
+  const sentence = known ? `${longDate(day)}, ${closed ? 'closed' : count(visits.length, 'visit')}` : ''
   useEffect(() => {
     if (!sentence || said.current === day) return
     if (said.current) announce(sentence)
@@ -71,8 +76,7 @@ export function Agenda() {
     block.scrollIntoView({ block: 'center', behavior: scrollBehavior() })
   }, [target, view, known])
 
-  if (failed && !data) return <><PageHead title="Agenda" /><LoadFailed title="The agenda could not be loaded" onRetry={() => void refresh()} /></>
-  if (!data || !day || !today) return <><PageHead title="Agenda" /><p className="sr-only">Loading</p></>
+  if (failed && !real) return <><PageHead title="Agenda" /><LoadFailed title="The agenda could not be loaded" onRetry={() => void refresh()} /></>
 
   const start = monday(day)
   const days = Array.from({ length: 6 }, (_, i) => addDays(start, i))
@@ -89,6 +93,7 @@ export function Agenda() {
         </div>
       </PageHead>
 
+      {!real && <p className="sr-only">Loading</p>}
       <div className="flex flex-wrap items-center gap-x-1 gap-y-2">
         <button type="button" className="btn-icon -ms-2" aria-label="Previous week" disabled={start <= first} onClick={() => goDay(clamp(addDays(day, -7)))}><ChevronLeft className="size-5" strokeWidth={1.75} aria-hidden /></button>
         <p className="min-w-32 text-center font-semibold">{shortDate(days[0])} to {shortDate(days[5])}</p>
@@ -131,7 +136,7 @@ export function Agenda() {
                 {data.practitioners.map((p) => {
                   const off = known && !p.windows[day]?.length
                   const n = visits.filter((v) => v.practitioner_id === p.id).length
-                  return <button key={p.id} type="button" aria-pressed={p.id === chosen} aria-label={`${shortName(p.name)}, ${off ? 'Off' : count(n, 'visit')}`} onClick={() => go({ with: p.id, visit: null })}>{shortName(p.name)} <span className="font-normal">{off ? 'Off' : n}</span></button>
+                  return <button key={p.id} type="button" aria-pressed={p.id === chosen} aria-label={`${shortName(p.name)}, ${off ? 'Off' : known ? count(n, 'visit') : ''}`} onClick={() => go({ with: p.id, visit: null })}>{shortName(p.name)} <span className="font-normal">{off ? 'Off' : known && n}</span></button>
                 })}
               </div>
             </div>

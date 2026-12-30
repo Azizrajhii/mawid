@@ -32,7 +32,7 @@ export function Dashboard() {
     <>
       <PageHead title="Dashboard">{data && <p className="text-text-muted max-lg:hidden">{longDate(data.now)}, {clock(data.now)}</p>}</PageHead>
       {failed && !data ? <LoadFailed title="The dashboard could not be loaded" onRetry={() => void refresh()} /> : (
-        <div className="grid gap-5 lg:gap-7">
+        <div className="grid grid-cols-1 gap-5 lg:gap-7">
           {asked && <YourBooking ready={ready} visit={highlight} practitioners={data?.practitioners} />}
           <Board data={data} />
           <DayStrip data={data} day={day} arrived={arrived} note={next ? 'Next open day' : undefined} highlight={highlight?.ref} />
@@ -40,7 +40,7 @@ export function Dashboard() {
             <Latest data={data} arrived={arrived} highlight={highlight?.ref} />
             <div className="grid content-start gap-8 md:max-xl:grid-cols-2">
               <Today data={data} />
-              <ToCall data={data} />
+              {data && <ToCall data={data} />}
             </div>
           </div>
         </div>
@@ -66,13 +66,15 @@ function YourBooking({ ready, visit, practitioners }: { ready: boolean; visit: V
   const old = visit.moves.at(-1)?.from
   return (
     <div data-testid="your-booking" data-state={cancelled ? 'cancelled' : visit.moves.length ? 'moved' : 'booked'} className={`your-booking ${cancelled ? 'bg-surface text-text-muted outline-1 -outline-offset-1 outline-dashed outline-border-strong' : 'own'}`}>
-      <p className="order-1 flex items-baseline gap-3">
-        {!cancelled && old && <><span className="sr-only">Old time </span><s className="type-axis text-2xl">{clock(old)}</s></>}
+      <p className="order-1">
         {cancelled ? <s className="type-time text-4xl">{visit.start}</s> : <span className="type-time text-4xl">{visit.start}</span>}
       </p>
       <div className="min-w-0 leading-snug max-md:contents md:order-2 md:flex-1">
-        <h2 className="font-semibold max-md:w-full">{cancelled ? 'You cancelled this booking' : visit.moves.length ? 'Your booking was moved' : 'Your booking'}</h2>
-        <p className="truncate max-md:order-3 max-md:w-full">{dayDate(visit.date)}, {visit.service}, {practitioners?.find((p) => p.id === visit.practitioner_id)?.name}</p>
+        <div className="flex items-baseline gap-3 max-md:w-full">
+          <h2 className="font-semibold">{cancelled ? 'You cancelled this booking' : visit.moves.length ? 'Your booking was moved' : 'Your booking'}</h2>
+          {!cancelled && old && <p className="type-axis text-xl"><span className="sr-only">Old time </span><s>{clock(old)}</s></p>}
+        </div>
+        <p className="truncate max-md:type-dense max-md:order-3 max-md:w-full">{dayDate(visit.date)}, {visit.service}, {shortName(practitioners?.find((p) => p.id === visit.practitioner_id)?.name ?? '')}</p>
       </div>
       {!cancelled && <Link to={`/clinic/agenda?day=${visit.date}&booking=${visit.id}`} className="own-button order-2 ms-auto md:order-3">Open it in the agenda</Link>}
     </div>
@@ -140,7 +142,7 @@ function Latest({ data, arrived, highlight }: { data: DashboardData | null; arri
                   <td><ChannelMark channel={v.channel} short /></td>
                 </tr>
               )
-            }) : Array.from({ length: 8 }, (_, i) => <tr key={i}><td colSpan={4} className="h-14" /></tr>)}
+            }) : Array.from({ length: 8 }, (_, i) => <tr key={i}><td className="h-14" /><td /><td className="max-md:hidden" /><td /></tr>)}
           </tbody>
         </table>
       )}
