@@ -43,7 +43,7 @@ export function Demo() {
       <header className="demo-bar">
         <Wordmark />
         <h1 tabIndex={-1} className="truncate text-base font-semibold">You are the patient</h1>
-        <button type="button" onClick={() => show(messages.findLast((m) => m.role === 'assistant')?.trace ?? [])} className="btn btn-ghost btn-sm ms-auto max-md:w-11 max-md:px-0"><ListChecks className="size-5" strokeWidth={1.75} aria-hidden /> <span className="max-md:sr-only">What the agent did</span></button>
+        <button type="button" onClick={() => show(messages.findLast((m) => m.role === 'assistant')?.trace ?? [])} className="btn btn-ghost btn-sm ms-auto max-md:w-11 max-md:shrink-0 max-md:px-0"><ListChecks className="size-5" strokeWidth={1.75} aria-hidden /> <span className="max-md:sr-only">What the agent did</span></button>
         <ThemeToggle />
       </header>
       <main id="content" tabIndex={-1} className="demo-main">

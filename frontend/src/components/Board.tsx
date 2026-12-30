@@ -16,7 +16,8 @@ function MiniBars({ bars }: { bars: Bar[] }) {
     <div aria-hidden className="mini-bars" data-counted={bars.some((b) => b.count) || undefined}>
       {bars.map((b, i) => (
         <div key={i}>
-          <span className={`mini-bar ${b.closed ? 'off-hours' : ''}`} data-tone={b.tone} style={{ height: b.closed ? '35%' : `max(2px, ${(b.value / max) * 100}%)` }}>{b.count && !b.closed && <b>{b.value}</b>}</span>
+          {b.count && !b.closed && <b>{b.value}</b>}
+          <span className={`mini-bar ${b.closed ? 'off-hours' : ''}`} data-tone={b.tone} style={{ height: b.closed ? '35%' : `max(2px, ${(b.value / max) * 100}%)` }} />
           <small>{b.label}</small>
         </div>
       ))}
