@@ -133,7 +133,7 @@
 }
 
 @layer components {
-  .callbacks { display: grid; gap: 0.5rem; max-width: 70rem; }
+  .callbacks { display: grid; gap: 0.5rem; }
   .callback { display: grid; grid-template-columns: 4rem minmax(0, 1fr); gap: 0 0.75rem; }
   .callback[data-done] { border-color: var(--color-border-subtle); background: transparent; color: var(--color-text-muted); }
   .callback-icon { display: none; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: var(--radius-control); background: var(--color-raised); }

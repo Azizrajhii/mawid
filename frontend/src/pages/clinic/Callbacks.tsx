@@ -53,7 +53,7 @@ export function Callbacks() {
           <ul className="callbacks">
             {rows.map((c) => <Row key={c.id} item={c} today={data?.today ?? ''} onChange={update} onGone={() => { setReset(true); load() }} />)}
           </ul>
-          {rows.length <= 3 && <p className="mt-4 text-text-muted">To create a call-back, ask for a person in the demo chat. <Link to="/demo" className="link">Open the demo chat</Link></p>}
+          {rows.length <= 3 && <div className="mt-4 flex flex-col items-start"><p className="text-text-muted">To create a call-back, ask for a person in the demo chat.</p><Link to="/demo" className="link link-row">Open the demo chat</Link></div>}
         </>
       )}
     </>
