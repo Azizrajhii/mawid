@@ -1,17 +1,21 @@
 // Record a real booking as timed frames. Then: python scripts/frames_to_gif.py demo-frames ../portfolio-assets/demo.gif
-// Usage: BASE_URL=http://127.0.0.1:8078 node scripts/demo-gif.mjs [framesDir]
+// For the MP4: python scripts/frames_to_gif.py demo-frames ../portfolio-assets/demo.mp4 (needs ffmpeg).
+// Start the API as for screenshots.mjs. Usage: BASE_URL=http://127.0.0.1:8078 node scripts/demo-gif.mjs [framesDir]
 import { chromium } from '@playwright/test'
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { atClinicTime } from './clinic-time.mjs'
 
 const DIR = resolve(process.argv[2] ?? 'demo-frames')
 rmSync(DIR, { recursive: true, force: true })
 mkdirSync(DIR, { recursive: true })
 const browser = await chromium.launch()
-const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+const BASE = process.env.BASE_URL ?? 'http://127.0.0.1:8078'
+const context = await browser.newContext({ viewport: { width: 1280, height: 800 } })
+await atClinicTime(context, BASE)
+const page = await context.newPage()
 page.on('pageerror', (e) => console.error('pageerror:', e.message))
-await page.goto(`${process.env.BASE_URL ?? 'http://127.0.0.1:8078'}/demo`)
-await page.getByTestId('day-title').waitFor()
+await page.goto(BASE)
 
 const frames = []
 let recording = true
@@ -23,32 +27,27 @@ const recorder = (async () => {
   }
 })()
 const pause = (ms) => page.waitForTimeout(ms)
-const box = page.getByLabel('Your message')
-async function write(text) {
-  await box.click()
-  await box.pressSequentially(text, { delay: 32 })
-  await pause(350)
-  await box.press('Enter')
-}
 
 try {
-  await pause(1300)
-  await write("Hi, I'd like a teeth cleaning next week in the morning")
+  await pause(4000) // the visit lands in the hero agenda
+  await page.getByRole('main').getByRole('link', { name: 'Try the live demo' }).first().click()
+  await page.getByTestId('day-title').waitFor()
+  await pause(1800)
+  await page.getByRole('button', { name: 'Book a teeth cleaning' }).click()
   await page.getByTestId('slots').waitFor()
   await pause(2200)
-  await page.getByTestId('slots').getByRole('button').nth(1).click()
-  await pause(1600)
+  await page.getByTestId('slots').getByRole('button').nth(2).click()
+  await page.getByRole('button', { name: 'Sami Demo, 20 123 456' }).waitFor()
+  await pause(1800)
   await page.getByRole('button', { name: 'Sami Demo, 20 123 456' }).click()
   await page.getByTestId('confirm-card').waitFor()
-  await pause(2200)
+  await pause(2400)
   await page.getByRole('button', { name: 'Confirm', exact: true }).click()
-  await page.getByTestId('my-visit').waitFor()
-  await pause(4200)
-  await write('9addech el détartrage?')
-  await page.getByRole('log').locator('[lang]').last().getByRole('button', { name: /by the agent/ }).waitFor({ timeout: 60_000 }) // the reply is complete
-  await pause(2200)
-  await page.getByRole('button', { name: 'What the agent did' }).click()
-  await pause(3500)
+  await page.getByTestId('booked-card').waitFor()
+  await pause(3000)
+  await page.getByRole('link', { name: 'See it in the clinic dashboard' }).click()
+  await page.getByTestId('your-booking').waitFor()
+  await pause(4000)
 } finally {
   recording = false
   await recorder
