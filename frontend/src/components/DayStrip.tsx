@@ -31,7 +31,7 @@ export function DayStrip({ data, day, arrived, only, note, highlight, Icon = Cal
   return (
     <section aria-label="Day agenda" className={`strip min-w-0 ${className}`}>
       <div className={`strip-head ${hide()}`}>
-        <div className="me-auto flex flex-wrap items-baseline gap-x-3"><AppTitle Icon={Icon}><span data-testid="day-title">{day ? <><span className="md:hidden">{dayDate(day)}</span><span className="max-md:hidden">{longDate(day)}</span></> : ' '}</span></AppTitle>
+        <div className="me-auto flex flex-wrap items-baseline gap-x-3 max-md:flex-col"><AppTitle Icon={Icon}><span data-testid="day-title">{day ? <><span className="md:hidden">{dayDate(day)}</span><span className="max-md:hidden">{longDate(day)}</span></> : ' '}</span></AppTitle>
         {note && <span className="text-xs text-text-muted">{note}</span>}</div>
         <Legend className={`strip-legend ${legend}`} />
         {day && <Link to={`/clinic/agenda?day=${day}`} {...prefetch('clinic')} className="link link-row shrink-0">Open the agenda</Link>}

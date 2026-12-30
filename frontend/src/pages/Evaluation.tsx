@@ -168,11 +168,10 @@ function Example({ replay }: { replay: Replay }) {
       {middle.length > 0 && (
         <details className="group">
           <summary className="more-row">Show the {middle.length} turns in between<ChevronRight className="size-5 shrink-0 group-open:rotate-90" strokeWidth={1.75} aria-hidden /></summary>
-          <div className="mt-3 grid gap-5">{middle.map((t, i) => turn(t, i + 1))}</div>
+          <div className="mt-3 grid gap-5">{middle.map((t, i) => turn(t, i + 1))}{about.note && <p className="text-xs text-text-muted">{about.note}</p>}</div>
         </details>
       )}
       {replay.turns.length > 1 && turn(replay.turns.at(-1)!, replay.turns.length - 1)}
-      {about.note && <p className="text-xs text-text-muted">{about.note}</p>}
       <p className="outcome"><Flag className="mt-0.5 size-5 shrink-0" strokeWidth={1.75} aria-hidden /><span><span className="font-normal text-text-muted">Outcome: </span>{about.outcome}</span></p>
     </article>
   )
