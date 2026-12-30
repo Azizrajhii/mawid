@@ -10,10 +10,10 @@ import { ChannelMark } from './Marks'
 interface Bar { label: ReactNode; value: number; count?: boolean; tone?: 'past' | 'now'; closed?: boolean }
 
 /** Counts of this clinic, on their own scale. Decoration: the same numbers follow as text. */
-function MiniBars({ bars }: { bars: Bar[] }) {
+function MiniBars({ bars, counted }: { bars: Bar[]; counted?: boolean }) {
   const max = Math.max(1, ...bars.map((b) => b.value))
   return (
-    <div aria-hidden className="mini-bars" data-counted={bars.some((b) => b.count) || undefined}>
+    <div aria-hidden className="mini-bars" data-counted={counted || undefined}>
       {bars.map((b, i) => (
         <div key={i}>
           {b.count && !b.closed && <b>{b.value}</b>}
@@ -64,7 +64,7 @@ export function Board({ data }: { data: DashboardData | null }) {
             <>
               <div className="kpi-value">
                 <p className="type-time text-5xl">{n(k?.visits_today)}</p>
-                <p>{k?.visits_today === 1 ? 'visit scheduled today' : 'visits scheduled today'}<span className="block">{data ? (remaining || !k?.visits_today ? k?.visits_today ? `${remaining} still to come` : ' ' : 'The day is over') : ' '}</span></p>
+                <p>{k?.visits_today === 1 ? 'visit scheduled today' : 'visits scheduled today'}<span className="block">{data ? (remaining || !k?.visits_today ? k?.visits_today ? `${remaining} still to come` : '\u00a0' : 'The day is over') : '\u00a0'}</span></p>
               </div>
               <MiniBars bars={hours.map((h, i) => ({ value: h.visits, label: i % 2 ? '' : String(h.hour).padStart(2, '0'), tone: h.hour * 60 <= now ? 'past' : undefined }))} />
               {!!k?.visits_today && <p className="sr-only">By starting hour: {hours.filter((h) => h.visits).map((h) => `${time(h.hour * 60)}, ${count(h.visits, 'visit')}`).join('; ')}</p>}
@@ -75,9 +75,9 @@ export function Board({ data }: { data: DashboardData | null }) {
           <CalendarDays className="kpi-icon" strokeWidth={1.75} aria-hidden />
           <div className="kpi-value">
             <p className="type-time text-5xl">{n(k?.week.total)}</p>
-            <p>{k?.week.total === 1 ? 'visit' : 'visits'} {coming ? 'in the coming week' : 'this week'},<span className="block">{k ? `${shortDate(k.week.from)} to ${shortDate(k.week.to)}` : ' '}</span></p>
+            <p>{k?.week.total === 1 ? 'visit' : 'visits'} {coming ? 'in the coming week' : 'this week'},<span className="block">{k ? `${shortDate(k.week.from)} to ${shortDate(k.week.to)}` : '\u00a0'}</span></p>
           </div>
-          {(week || !data) && <MiniBars bars={(week ?? Array.from({ length: 6 }, () => null)).map((d) => ({ value: d?.count ?? 0, count: !!d, closed: !!d?.closed, tone: d && d.date === data?.today ? 'now' : undefined, label: d ? <><span className="md:hidden">{weekdayShort(d.date)[0]}</span><span className="max-md:hidden">{weekdayShort(d.date)}</span></> : ' ' }))} />}
+          {(week || !data) && <MiniBars counted bars={(week ?? Array.from({ length: 6 }, () => null)).map((d) => ({ value: d?.count ?? 0, count: !!d, closed: !!d?.closed, tone: d && d.date === data?.today ? 'now' : undefined, label: d ? <><span className="md:hidden">{weekdayShort(d.date)[0]}</span><span className="max-md:hidden">{weekdayShort(d.date)}</span></> : '\u00a0' }))} />}
           {week && <ul aria-label="Visits by day" className="sr-only">{week.map((d) => <li key={d.date}>{weekday(d.date)}, {d.closed ? 'closed' : d.count ? count(d.count, 'visit') : 'no visits'}{d.date === data?.today && ', today'}</li>)}</ul>}
         </div>
       </div>

@@ -1,5 +1,8 @@
 /* Hero: the headline, then one app window. Visits are placed by minutes, --s to --e, on rows of 30 minutes. */
 @layer components {
+  /* Laid out when the reader gets near: the first paint on a phone does not wait for them. */
+  main > .hero ~ section:not(.after-hours) { content-visibility: auto; contain-intrinsic-size: auto 50rem; }
+
   .hero { position: relative; z-index: 1; }
   .hero-text { padding-top: 1rem; }
   .hero h1 { font-size: var(--size-hero-h1); }

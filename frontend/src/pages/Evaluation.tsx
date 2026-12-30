@@ -52,7 +52,7 @@ export function Evaluation() {
     <>
       <MarketingHeader />
       <main id="content" tabIndex={-1} className="overflow-x-clip outline-none">
-        <section data-field="band" className="bg-band text-band-text" aria-labelledby="result">
+        <section data-field="band" className="overflow-clip bg-band text-band-text" aria-labelledby="result">
           <div className="wrap result">
             <div>
               <h1 id="result" tabIndex={-1} className="type-display"><span className="block whitespace-nowrap text-figure leading-none">{data.passed} of {data.total}</span> <span className="mt-2 block text-2xl">test conversations passed</span></h1>
