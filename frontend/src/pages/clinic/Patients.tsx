@@ -114,7 +114,7 @@ export function Patients() {
 }
 
 function When({ at }: { at: { date: string; start: string; service: string } }) {
-  return <><span className="block">{shortDate(at.date)}, <b>{at.start}</b></span><span className="block truncate text-text-muted max-lg:hidden">{at.service}</span></>
+  return <><span className="block">{shortDate(at.date)}, <b className="whitespace-nowrap">{at.start}</b></span><span className="block truncate text-text-muted max-lg:hidden">{at.service}</span></>
 }
 
 function Select({ label, value, onChange, options }: { label: string; value: string; onChange: (value: string) => void; options: [string, string][] }) {
