@@ -105,3 +105,78 @@ test('the clinic numbers and their bars are the numbers of the API, also with an
   await expect(page.getByTestId('your-booking')).toBeVisible()
   await agree()
 })
+
+for (const [width, height] of [[1440, 900], [1280, 720], [1024, 768]]) {
+  test(`when someone else takes the time first, the new times fill the card and the day stays (${width}x${height})`, async ({ page, browser }) => {
+    test.skip(!desktop(), 'phones show one day at a time')
+    const context = await browser.newContext({ baseURL: test.info().project.use.baseURL, extraHTTPHeaders: { 'x-forwarded-for': `other-${test.info().testId}-${Date.now()}` } })
+    const other = await context.newPage()
+    // A quiet weekday two months ahead: the other times offered are then on that same day, the case with the most in one card.
+    const date = new Date(Date.now() + 56 * 86_400_000)
+    while (date.getDay() !== 3) date.setDate(date.getDate() + 1)
+    const wish = `Teeth cleaning on ${date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}`
+    const ready = async (p: Page, slot?: string) => {
+      await p.setViewportSize({ width, height })
+      await p.goto('/demo')
+      await p.getByLabel('Your message').fill(wish)
+      await p.getByLabel('Your message').press('Enter')
+      const cells = p.getByTestId('slots').last().getByRole('button')
+      const cell = slot ? p.getByTestId('slots').last().getByRole('button', { name: slot }) : cells.first()
+      const name = (await cell.getAttribute('aria-label'))!
+      await cell.click()
+      await p.getByRole('button', { name: 'Sami Demo, 20 123 456' }).click()
+      await p.getByRole('button', { name: 'Confirm', exact: true }).waitFor()
+      return name
+    }
+    const slot = await ready(page)
+    await ready(other, slot)
+    await page.waitForTimeout(500) // the one resize
+    const day = async () => { const b = await box(page, '.stage-strip'); return [b.x, b.y, b.width, b.height].map(Math.round) }
+    const before = await day()
+
+    await other.getByRole('button', { name: 'Confirm', exact: true }).click()
+    await expect(other.getByTestId('booked-card')).toBeVisible()
+    await context.close()
+    await page.getByRole('button', { name: 'Confirm', exact: true }).click()
+    await expect(page.getByRole('log').getByText('that slot has just been taken')).toBeVisible()
+    const cells = page.getByTestId('slots').last().getByRole('button')
+    await expect(cells.first()).toBeEnabled()
+    await page.waitForTimeout(500)
+    expect(await cells.count()).toBeGreaterThanOrEqual(3)
+
+    expect(await day()).toEqual(before)
+    const spill = await cells.evaluateAll((all) => all.flatMap((cell) => {
+      const c = cell.getBoundingClientRect()
+      return [...cell.children].filter((x) => { const r = x.getBoundingClientRect(); return r.right > c.right + 0.5 || r.bottom > c.bottom + 0.5 || x.scrollWidth > x.clientWidth + 1 && x.clientWidth > 0 }).map((x) => `${cell.ariaLabel}: ${x.textContent}`)
+    }))
+    expect(spill).toEqual([])
+    const card = await box(page, '.step-card')
+    const rights = await cells.evaluateAll((all) => all.map((cell) => cell.getBoundingClientRect().right))
+    expect(card.x + card.width - Math.max(...rights)).toBeLessThanOrEqual(24)
+  })
+}
+
+test('the safety replies can be read, in both themes', async ({ page }) => {
+  for (const [message, card] of [['I have a strong toothache', 'safety'], ["My face is swelling fast and I can't breathe well", 'emergency']]) {
+    for (const colorScheme of ['light', 'dark']) {
+      await page.goto('/')
+      await page.evaluate((theme) => { sessionStorage.clear(); localStorage.clear(); localStorage.setItem('mawid-theme', theme) }, colorScheme)
+      await page.goto('/demo')
+      await page.getByLabel('Your message').fill(message)
+      await page.getByLabel('Your message').press('Enter')
+      const contrast = await page.getByTestId(card).last().evaluate((e) => {
+        const canvas = document.createElement('canvas').getContext('2d')!
+        const light = (color: string) => {
+          canvas.fillStyle = color
+          canvas.fillRect(0, 0, 1, 1)
+          const [r, g, b] = [...canvas.getImageData(0, 0, 1, 1).data].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4))
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05
+        }
+        const { color, backgroundColor } = getComputedStyle(e)
+        const [a, b] = [light(color), light(backgroundColor)]
+        return Math.max(a, b) / Math.min(a, b)
+      })
+      expect(contrast, `${card}, ${colorScheme}`).toBeGreaterThanOrEqual(4.5)
+    }
+  }
+})

@@ -162,7 +162,7 @@ function Reply({ message: m, enter, onRetry }: { message: ChatMessage; enter?: '
   const emergency = isEmergency(m)
   const Icon = emergency ? HeartPulse : ShieldAlert
   return (
-    <div data-testid={emergency ? 'emergency' : 'safety'} className={`flex w-full gap-3 rounded-(--radius-surface) p-4 ${emergency ? 'bg-danger-soft text-danger-ink shadow-[inset_0_0_0_2px_var(--color-danger)]' : 'bg-desk-fill text-desk-ink'}`}>
+    <div data-testid={emergency ? 'emergency' : 'safety'} className={`flex w-full gap-3 rounded-(--radius-surface) p-4 ${emergency ? 'bg-danger-soft text-danger-ink shadow-[inset_0_0_0_2px_var(--color-danger)]' : 'bg-raised text-text shadow-[inset_0_0_0_1px_var(--color-border-strong)]'}`}>
       <Icon className="mt-0.5 size-5 shrink-0" strokeWidth={1.75} aria-hidden />
       <div>
         {emergency && <p aria-hidden className="type-time mb-2 text-4xl">190</p>}

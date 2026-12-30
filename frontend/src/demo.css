@@ -52,6 +52,9 @@
     [data-flat] :is(.slot-day, .slot-cells) { display: contents; }
     [data-flat] .slot-title { display: none; }
     [data-flat] .cell-day { display: block; }
+    /* Two practitioners: the name goes beside the time, so the cell keeps its height. */
+    [data-flat] .time-cell:has(.cell-person) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; align-content: center; column-gap: 0.625rem; }
+    [data-flat] .time-cell:has(.cell-person) > .cell-day { grid-column: 1 / -1; }
   }
   @media (min-width: 1024px) and (max-height: 800px) {
     .stage { gap: 1rem; padding-block: 1rem; }

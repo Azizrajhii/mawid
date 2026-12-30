@@ -52,7 +52,7 @@ export function BookingPanel({ panel, strip, working, onSend }: Props) {
       body = chips(quick)
       break
     case 'emergency':
-      body = <><p aria-hidden className="type-time flex items-center gap-5 text-[8rem] max-lg:hidden"><HeartPulse className="size-12 shrink-0" strokeWidth={1.75} />190</p><p className="text-xl font-semibold max-lg:hidden">{t.safetyFirst}</p></>
+      body = <><p aria-hidden className="type-time flex items-center gap-6 text-[12rem] leading-[0.8] max-lg:hidden"><HeartPulse className="size-18 shrink-0" strokeWidth={1.75} />190</p><p className="mt-3 text-xl font-semibold max-lg:hidden">{t.safetyFirst}</p></>
       break
     case 'slots':
       body = <><SlotPicker key={key} service={step.card.service} slots={step.card.slots} lang={lang} active={active} busy={busy} tapped={tapped} onSend={onSend} />{quick.length > 0 && <div className="max-lg:mt-3">{chips(quick)}</div>}</>
